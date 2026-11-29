@@ -219,8 +219,8 @@ async function pullCloud(force) {
     if (d.ses) {
       if (d.ses.NextActionIso && !d.ses.NextActionTimeIso) d.ses.NextActionTimeIso = d.ses.NextActionIso;
       if (force || new Date(d.ses.UpdatedAtIso) > new Date(ses.UpdatedAtIso)) {
-        if (d.cfg) cfg = Object.assign(cfg, d.cfg);
-        ses = Object.assign(ses, d.ses);
+        if (d.cfg) { const keepDwell = 40; cfg = Object.assign(cfg, d.cfg); cfg.DwellMinutes = keepDwell; }
+        const byKey = new Map(); [...(ses.Events||[]), ...((d.ses && d.ses.Events)||[])].forEach(ev => { const k = ev.Type + "|" + Number(ev.Mg) + "|" + String(ev.TimeIso||"").slice(0,16); if (!byKey.has(k)) byKey.set(k, ev); }); ses = Object.assign(ses, d.ses, { Events: [...byKey.values()].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)) });
         taperStartTarget = cfg.CaffeineTargetMg;
         taperStartTime = ses.SessionStartIso ? new Date(ses.SessionStartIso).getTime() : Date.now();
         setSyncText((cleanTok ? 'Synced ' : 'ReadOnly ') + new Date().toTimeString().slice(0,5));
