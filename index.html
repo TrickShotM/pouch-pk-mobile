@@ -91,9 +91,15 @@ async function rescheduleAlerts(pts) {
   const nextMs = new Date(ses.NextActionTimeIso).getTime();
   const id1 = await sendNtfy('Pouch Timer Ready', 'Next step: ' + ses.NextActionType + ' (' + cfg.PouchMg + ' mg)', nextMs, 'high', 'alarm_clock');
   if (id1) schedIds.push(id1);
-  const fPt = pts.find(p => p.future && p.time.getTime() > Date.now() + 120000 && p.ng <= cfg.NicotineFloorNgMl);
-  if (fPt && fPt.time.getTime() < nextMs - 60000) {
-    const id2 = await sendNtfy('Nicotine Floor (' + cfg.NicotineFloorNgMl + ' ng/mL)', 'Plasma hit ' + cfg.NicotineFloorNgMl + ' ng/mL. Place pouch or gum.', fPt.time.getTime(), 'urgent', 'warning');
+  let sawAbove = currNg > (cfg.NicotineFloorNgMl + 0.5);
+  let fPt = null;
+  for (const p of pts) {
+    if (!p.future) continue;
+    if (p.ng > (cfg.NicotineFloorNgMl + 0.5)) sawAbove = true;
+    else if (sawAbove && p.time.getTime() > Date.now() + 180000 && p.ng <= cfg.NicotineFloorNgMl) { fPt = p; break; }
+  }
+  if (fPt && fPt.time.getTime() < nextMs - 120000) {
+    const id2 = await sendNtfy('Nicotine Floor (' + cfg.NicotineFloorNgMl + ' ng/mL)', 'Plasma projected to drop to ' + cfg.NicotineFloorNgMl + ' ng/mL.', fPt.time.getTime(), 'high', 'warning');
     if (id2) schedIds.push(id2);
   }
 }
