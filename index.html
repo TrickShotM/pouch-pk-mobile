@@ -550,6 +550,38 @@ function drawChart() {
   g.fillStyle = '#ffffff'; g.fillText('NOW', Math.min(w - pR - 28, nowX + 4), pT + 13);
   g.fillStyle = '#22d3ee'; g.beginPath(); g.arc(nowX, nowYn, 4.5, 0, Math.PI*2); g.fill();
   g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(nowX, nowYc, 4.5, 0, Math.PI*2); g.fill();
+  g.font = 'bold 11px monospace';
+  let lastNicX = -999, lastCafX = -999;
+  const sortedEvs = [...(ses.Events || [])].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso));
+  for (const ev of sortedEvs) {
+    const evMs = new Date(ev.TimeIso).getTime();
+    if (evMs < t0 || evMs > t1) continue;
+    const ex = pL + (((evMs - t0) / 60000) / spanM) * pw;
+    let near = pts[0], bestD = Infinity;
+    for (const p of pts) { const d = Math.abs(p.time.getTime() - evMs); if (d < bestD) { bestD = d; near = p; } }
+    if (['SINGLE_LEFT_IN','LEFT_IN','RIGHT_IN','SINGLE_RIGHT_IN','SINGULAR_IN','CHEW_DUMP'].includes(ev.Type)) {
+      const ey = pT + ph * (1 - Math.min(maxN, near.ng) / maxN);
+      g.fillStyle = '#22d3ee'; g.beginPath(); g.arc(ex, ey, 4.5, 0, Math.PI*2); g.fill();
+      g.strokeStyle = '#0f172a'; g.lineWidth = 1.5; g.stroke();
+      const ly = (ex - lastNicX < 44) ? Math.min(h - pB - 6, ey + 15) : Math.max(pT + 12, ey - 8);
+      g.fillStyle = '#67e8f9'; g.fillText('+' + ev.Mg + 'mg', Math.max(pL, Math.min(w - pR - 42, ex - 16)), ly);
+      lastNicX = ex;
+    } else if (['BOTH_OUT','LEFT_OUT','RIGHT_OUT'].includes(ev.Type)) {
+      const ey = pT + ph * (1 - Math.min(maxN, near.ng) / maxN);
+      g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(ex, ey, 3.8, 0, Math.PI*2); g.fill();
+      g.strokeStyle = '#0f172a'; g.lineWidth = 1.5; g.stroke();
+      const ly = (ex - lastNicX < 36) ? Math.min(h - pB - 6, ey + 15) : Math.max(pT + 12, ey - 8);
+      g.fillStyle = '#cbd5e1'; g.fillText('OUT', Math.max(pL, Math.min(w - pR - 26, ex - 10)), ly);
+      lastNicX = ex;
+    } else if (ev.Type === 'CAFFEINE') {
+      const ey = pT + ph * (1 - Math.min(maxC, near.caf) / maxC);
+      g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(ex, ey, 4.5, 0, Math.PI*2); g.fill();
+      g.strokeStyle = '#0f172a'; g.lineWidth = 1.5; g.stroke();
+      const ly = (ex - lastCafX < 48) ? Math.min(h - pB - 6, ey + 15) : Math.max(pT + 12, ey - 8);
+      g.fillStyle = '#fde047'; g.fillText('+' + Math.round(ev.Mg) + 'mg', Math.max(pL, Math.min(w - pR - 44, ex - 18)), ly);
+      lastCafX = ex;
+    }
+  }
 }
 
 function refreshTicker() {
