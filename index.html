@@ -7,7 +7,7 @@
 <title>Pouch & Caffeine PK</title>
 <style>
   :root { --bg:#0b1120; --card:#111827; --ink:#cbd5e1; --border:#1f2937; }
-  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color-scheme:dark; }
   body { margin:0; padding:10px; background:var(--bg); color:var(--ink); }
   .card { background:var(--card); border-radius:12px; padding:10px 12px; margin-bottom:9px; border:1px solid var(--border); }
   .top-row { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; font-size:11.5px; font-weight:700; flex-wrap:wrap; }
@@ -32,7 +32,7 @@
   .row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
   button, select, input[type=number] { border-radius:8px; font-weight:700; font-size:13px; min-height:38px; }
   button { border:none; padding:8px 10px; color:#e2e8f0; cursor:pointer; flex:1 1 auto; }
-  button:disabled { opacity:0.4; }
+  button:disabled { opacity:0.35; background:#171f2e !important; color:#64748b !important; border-color:#1e293b !important; }
   select, input[type=number] { background:#0f172a; color:#e2e8f0; border:1px solid #334155; padding:7px 8px; }
   select { flex:0 0 auto; }
   input[type=number] { width:70px; text-align:center; font-size:14px; }
@@ -82,7 +82,7 @@
       <option value="1.5">1.5 mg</option>
     </select>
     <button id="btnDoStep" class="b-bright" onclick="advanceStep()">Use 8 mg Pouch</button>
-    <button id="btnSwapNow" class="b-teal" onclick="swapPouchNow()">Swap -&gt; 8mg</button>
+    
     <button id="btnRemPouch" class="b-amber" onclick="removePouchNow()">Remove</button>
   </div>
 </div>
@@ -90,19 +90,22 @@
 <div class="card">
   <div id="cafRec" class="advisor">Calculating...</div>
   <div class="row" style="margin-bottom:8px;">
-    <button id="btnRecBaly" class="b-green" onclick="logRecCaf('Baly')">Baly (150mL)</button>
+    <button id="btnRecBaly" class="b-green" onclick="logRecCaf('Baly')">Baly (200mL)</button>
     <button id="btnRecCof" class="b-amber" onclick="logRecCaf('Coffee')">Coffee (100mL)</button>
+    <button class="b-purple" onclick="toggleIntakeDrawer()">Log Intake</button>
+  </div>
+  <div class="row">
     <button class="b-blue" onclick="pullCloud(true)">Sync</button>
     <button id="btnClosePc" class="b-red" onclick="closeDesktopApp()">Close PC</button>
   </div>
-  <div class="row">
+  <div id="intakeDrawer" class="row" style="display:none; margin-top:8px; padding-top:8px; border-top:1px solid #1e293b;">
     <select id="selIntakeType" onchange="onIntakeTypeChange()">
       <option value="Pill">Pill</option>
       <option value="Baly">Baly (mL)</option>
       <option value="Coffee">Coffee (mL)</option>
     </select>
     <input id="inpIntakeAmt" type="number" value="0.5" step="0.5" min="0.25" max="1000">
-    <button class="b-purple" onclick="logSelectedIntake()">Log</button>
+    <button class="b-purple" onclick="logSelectedIntake(); toggleIntakeDrawer();">Confirm</button>
   </div>
   <div id="pkCleanMsg" class="msg"></div>
 </div>
@@ -111,7 +114,7 @@
   <div class="row">
     <button id="btnEarlyBrk" class="b-blue" onclick="triggerBreakAfterDwell()">Break After Dwell</button>
     <button id="btnEndBrk" class="b-gray" onclick="endBreakEarly()">End Break</button>
-    <button id="btnExtBrk" class="b-gray" onclick="extendBreak()">+10m Break</button>
+    <button id="btnExtBrk" class="b-gray" onclick="extendBreak()">Extend Break</button>
     <button class="b-red" onclick="undoLast()">Undo</button>
   </div>
 </div>
@@ -128,7 +131,7 @@ const CLOUD = {
   token: (localStorage.getItem('pk_gh_token') || '').trim(),
   ntfy: 'Trick-PKCF-1928'
 };
-let cfg = { CaffeineTargetMg:370, CaffeineBaseTargetMg:370, CaffeineTaperHoldDays:7, CaffeineTaperStepMg:15, CaffeineTaperStepDays:7, CaffeineLongTermFloorMg:200, CaffeineTaperMgPerHour:10, CaffeineTaperFloorMg:350, NicotineTargetNgMl:14, NicotineBaseTargetNgMl:14, NicotineTaperHoldDays:7, NicotineTaperStepNgMl:1, NicotineTaperStepDays:7, NicotineTaperFloorNgMl:6, BupropionStartIso:'', SmokeFreeSinceIso:'', NicotineFloorNgMl:8, PouchMg:8.0, Stock1_5Mg:6, Stock4Mg:15, Stock6Mg:30, Stock8Mg:39, StockLeft:90, DwellMinutes:40, BreakMinutes:30, BalyMgPer100Ml:24, CoffeeMgPer100Ml:45, CafAlertMinCoffeeMl:100, PillDefaultFraction:0.5, PillStep:0.5 };
+let cfg = { CaffeineTargetMg:370, CaffeineBaseTargetMg:370, CaffeineTaperHoldDays:7, CaffeineTaperStepMg:15, CaffeineTaperStepDays:7, CaffeineLongTermFloorMg:200, CaffeineTaperMgPerHour:10, CaffeineTaperFloorMg:350, NicotineTargetNgMl:14, NicotineBaseTargetNgMl:14, NicotineTaperHoldDays:7, NicotineTaperStepNgMl:1, NicotineTaperStepDays:7, NicotineTaperFloorNgMl:6, BupropionStartIso:'', SmokeFreeSinceIso:'', NicotineFloorNgMl:8, PouchMg:8.0, Stock1_5Mg:5, Stock4Mg:15, Stock6Mg:30, Stock8Mg:39, StockLeft:89, DwellMinutes:40, BreakMinutes:30, BalyMgPer100Ml:24, CoffeeMgPer100Ml:45, CafAlertMinCoffeeMl:100, PillDefaultFraction:0.5, PillStep:0.5 };
 let taperStartTarget = 370, taperStartTime = Date.now(), schedIds = [], lastNtfySig = localStorage.getItem('pk_last_ntfy_sig') || '';
 let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), CafTaperAnchorIso:new Date().toISOString(), CafTaperAnchorTarget:370, DesktopOpen:false, RemoteCloseDesktop:false, InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_POUCH', NextActionTimeIso:new Date(Date.now()+40*60000).toISOString(), Events:[] };
 let currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, lCap = 3.68;
@@ -399,19 +402,14 @@ function advanceStep() {
   if (['PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType)) ses.NextActionType = 'PLACE_POUCH';
   if (['PLACE_RIGHT','SWAP_LEFT','SWAP_RIGHT','SINGLE_RIGHT','SCHED_BREAK'].includes(ses.NextActionType)) ses.NextActionType = 'REMOVE_POUCH';
   if (ses.NextActionType === 'REMOVE_POUCH') {
-    ses.EarlyBreak = false;
-    ses.Events.push({ TimeIso: now, Type:'POUCH_OUT', Mg:cfg.PouchMg, Pouch:ses.PouchCount, Note:'Removed pouch (' + cfg.BreakMinutes + 'm break)' });
-    ses.NextActionType = 'PLACE_POUCH';
-    ses.NextActionTimeIso = new Date(Date.now() + (cfg.BreakMinutes || 30)*60000).toISOString();
-    setMsg('Removed pouch · Break started');
-  } else {
-    const mg = getRecommendedMg();
-    ses.PouchCount++; usePouchTier(mg);
-    ses.Events.push({ TimeIso: now, Type:'POUCH_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Pouch #' + ses.PouchCount + ': ' + mg + ' mg (40m)' });
-    ses.NextActionType = 'REMOVE_POUCH';
-    ses.NextActionTimeIso = new Date(Date.now() + 40*60000).toISOString();
-    setMsg('Placed ' + mg + ' mg pouch · Remove in 40m');
+    ses.Events.push({ TimeIso: now, Type:'POUCH_OUT', Mg:cfg.PouchMg, Pouch:ses.PouchCount, Note:'Replaced pouch' });
   }
+  const mg = getRecommendedMg();
+  ses.PouchCount++; usePouchTier(mg);
+  ses.Events.push({ TimeIso: now, Type:'POUCH_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Pouch #' + ses.PouchCount + ': ' + mg + ' mg (40m)' });
+  ses.EarlyBreak = false; ses.NextActionType = 'REMOVE_POUCH';
+  ses.NextActionTimeIso = new Date(Date.now() + 40*60000).toISOString();
+  setMsg('Placed ' + mg + ' mg pouch · Remove in 40m');
   pushCloud();
 }
 
@@ -476,7 +474,7 @@ function logRecCaf(kind) {
 
 function triggerBreakAfterDwell() { if (!ses.EarlyBreak && ses.NextActionType === 'REMOVE_POUCH') { ses.EarlyBreak = true; ses.SavedNextType = ses.NextActionType; setMsg('Break queued after 40m dwell'); pushCloud(); } }
 function endBreakEarly() { if ((ses.NextActionType === 'PLACE_POUCH')) { ses.NextActionTimeIso = new Date(Date.now() + 1000).toISOString(); advanceStep(); } }
-function extendBreak() { if ((ses.NextActionType === 'PLACE_POUCH')) { ses.NextActionTimeIso = new Date(new Date(ses.NextActionTimeIso).getTime() + 10*60000).toISOString(); setMsg('Extended break +10m'); pushCloud(); } }
+function toggleIntakeDrawer() { const d = document.getElementById('intakeDrawer'); if (d) d.style.display = (d.style.display === 'none' ? 'flex' : 'none'); } function extendBreak() { if (ses.NextActionType !== 'PLACE_POUCH') return; const raw = prompt('Minutes to extend break:', '10'); const mins = parseInt(raw, 10); if (!mins || mins <= 0) return; ses.NextActionTimeIso = new Date(new Date(ses.NextActionTimeIso).getTime() + mins*60000).toISOString(); setMsg('Extended break +' + mins + 'm'); pushCloud(); }
 function undoLast() {
   if (!ses.Events.length) return;
   const ev = ses.Events.pop();
@@ -639,9 +637,9 @@ function refreshTicker() {
   const onBrk = (ses.NextActionType === 'PLACE_POUCH');
   const isRem = !onBrk;
   const rec = getRecommendedMg();
-  document.getElementById('btnDoStep').textContent = isRem ? ('Remove (' + (cfg.PouchMg||rec) + 'mg)') : ('Use ' + rec + ' mg Pouch');
-  document.getElementById('btnSwapNow').textContent = 'Swap -> ' + rec + 'mg';
-  document.getElementById('btnSwapNow').disabled = !isRem; const remBtn = document.getElementById('btnRemPouch'); if (remBtn) remBtn.disabled = !isRem;
+  document.getElementById('btnDoStep').textContent = 'Use ' + rec + ' mg Pouch';
+  
+   const remBtn = document.getElementById('btnRemPouch'); if (remBtn) remBtn.disabled = !isRem;
   document.getElementById('btnEndBrk').disabled = !onBrk;
   document.getElementById('btnExtBrk').disabled = !onBrk;
   document.getElementById('btnEarlyBrk').disabled = (ses.EarlyBreak || !isRem);
