@@ -138,8 +138,8 @@ function getEffectiveNicTarget(dtMs = Date.now()) {
   const stepNg = Number(cfg.NicotineTaperStepNgMl || 1);
   const floor = bupActive ? 5.0 : Number(cfg.NicotineTaperFloorNgMl || 6);
   if (daysFree <= hold) return Math.round(base * 10) / 10;
-  const steps = Math.floor((daysFree - hold) / stepDays) + 1;
-  return Math.round(Math.max(floor, base - steps * stepNg) * 10) / 10;
+  const slopePerDay = stepNg / stepDays;
+  return Math.round(Math.max(floor, base - (daysFree - hold) * slopePerDay) * 100) / 100;
 }
 
 function getSmokeFreeStr(dtMs = Date.now()) {
