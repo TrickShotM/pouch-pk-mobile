@@ -59,7 +59,7 @@
 <div class="card">
   <div class="top-row">
     <span id="pkNextTag">PLACE · --:--</span>
-    <span id="pkSyncTag" title="Tap to set GitHub PAT">Connecting...</span>
+    <span id="pkSyncTag" title="Tap to set GitHub PAT">Connecting</span>
   </div>
   <div class="metric-grid">
     <div class="metric-box">
@@ -88,7 +88,7 @@
 </div>
 
 <div class="card">
-  <div id="cafRec" class="advisor">Calculating...</div>
+  <div id="cafRec" class="advisor">Calculating</div>
   <div class="row" style="margin-bottom:8px;">
     <button id="btnRecBaly" class="b-green" onclick="logRecCaf('Baly')">Baly (200mL)</button>
     <button id="btnRecCof" class="b-amber" onclick="logRecCaf('Coffee')">Coffee (100mL)</button>
@@ -224,7 +224,7 @@ function getRecommendedMg(atNow = false) {
   const baseNg = getProjectedBaseNgAt(evalMs);
   const tgt = getEffectiveNicTarget();
   if (tgt > 10.0 && avail.some(t => t.mg > 1.5)) avail = avail.filter(t => t.mg > 1.5);
-  const maxStk = Math.max(1, ...avail.map(t => t.stock));
+  const maxStk = Math.max(1, avail.map(t => t.stock));
   let best = avail[0], bestScore = Infinity;
   for (const t of avail) {
     const projPk = (baseNg * 0.794) + (t.mg * 1.56);
@@ -333,11 +333,11 @@ async function pullCloud(force) {
       if (force || new Date(d.ses.UpdatedAtIso) > new Date(ses.UpdatedAtIso)) {
         if (d.cfg) { cfg = Object.assign(cfg, d.cfg); cfg.DwellMinutes = 40; }
         const byKey = new Map();
-        [...(ses.Events||[]), ...((d.ses && d.ses.Events)||[])].forEach(ev => {
+        [(ses.Events||[]), ((d.ses && d.ses.Events)||[])].forEach(ev => {
           const k = ev.Type + '|' + Number(ev.Mg) + '|' + String(ev.TimeIso||'').slice(0,16);
           if (!byKey.has(k)) byKey.set(k, ev);
         });
-        ses = Object.assign(ses, d.ses, { Events: [...byKey.values()].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)) });
+        ses = Object.assign(ses, d.ses, { Events: [byKey.values()].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)) });
         taperStartTarget = Number(ses.CafTaperAnchorTarget || cfg.CaffeineTargetMg || 370);
         taperStartTime = ses.CafTaperAnchorIso ? new Date(ses.CafTaperAnchorIso).getTime() : Date.now();
         setSyncText((cleanTok ? 'Synced ' : 'ReadOnly ') + new Date().toTimeString().slice(0,5));
@@ -354,7 +354,7 @@ async function pushCloud() {
   if (!CLOUD.gistId) return;
   const cleanTok = (CLOUD.token || '').replace(/[^\x21-\x7E]/g, '');
   if (!cleanTok) { setSyncText('No Token (Tap)'); return; }
-  setSyncText('Saving...');
+  setSyncText('Saving');
   try {
     const r = await fetch('https://api.github.com/gists/' + CLOUD.gistId, {
       method: 'PATCH',
@@ -384,7 +384,7 @@ function syncUI() {
   if (pcBtn) { pcBtn.disabled = (ses.DesktopOpen === false); pcBtn.textContent = (ses.DesktopOpen === false) ? 'PC Closed' : 'Close PC'; }
   document.getElementById('logSummary').textContent = 'Used: ' + ses.PouchCount + ' pouches';
   const box = document.getElementById('logBox');
-  box.textContent = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)).map(ev =>
+  box.textContent = [ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)).map(ev =>
     '[' + new Date(ev.TimeIso).toTimeString().slice(0,8) + '] ' + ev.Type + ' · ' + ev.Note
   ).join('\n');
   box.scrollTop = box.scrollHeight;
@@ -393,7 +393,7 @@ function syncUI() {
 function computeSeries() {
   const now = new Date(), start = new Date(ses.SessionStartIso), const _baseT = Math.max(now.getTime() + 60000, new Date(ses.NextActionTimeIso).getTime()), _extra = (ses.NextActionType === 'REMOVE_POUCH' ? Number(cfg.BreakMinutes||30) : 0) + Number(cfg.DwellMinutes||40) + 45; end = new Date(Math.max(now.getTime() + 240*60000, _baseT + _extra*60000));
   const mins = Math.max(15, Math.ceil((end - start)/60000));
-  const evs = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso));
+  const evs = [ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso));
   let idx = 0, nicMass = ses.InitNicMass || 0, cafGut = 0, cafBody = ses.InitCafMass || 0;
   let lr = 0, rr = 0, lRate = 0.036, rRate = 0.036;
   let lc = Math.max(0.1, (cfg.PouchMg || 8.0) * 0.46), snapSet = false;
@@ -549,8 +549,8 @@ function drawChart() {
   const w = cv.width, h = cv.height, pL = 52, pR = 58, pT = 22, pB = 34, pw = w-pL-pR, ph = h-pT-pB;
   g.clearRect(0,0,w,h);
   const nicTgt = getEffectiveNicTarget(), nowTgt = getEffCafTarget(new Date()), endTgt = getEffCafTarget(pts[pts.length-1].time);
-  const visPeakN = Math.max(...pts.map(p => p.ng), nicTgt, 16);
-  const visPeakC = Math.max(...pts.map(p => p.caf), nowTgt, 380);
+  const visPeakN = Math.max(pts.map(p => p.ng), nicTgt, 16);
+  const visPeakC = Math.max(pts.map(p => p.caf), nowTgt, 380);
   const maxN = Math.max(21, Math.ceil((visPeakN * 1.18) / 7) * 7);
   const maxC = Math.max(400, Math.ceil((visPeakC * 1.15) / 100) * 100);
   g.font = 'bold 13px monospace';
@@ -631,7 +631,7 @@ function drawChart() {
   g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(nowX, nowYc, 4.5, 0, Math.PI*2); g.fill();
   g.font = 'bold 11px monospace';
   let lastNicX = -999, lastCafX = -999;
-  const sortedEvs = [...(ses.Events || [])].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso));
+  const sortedEvs = [(ses.Events || [])].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso));
   for (const ev of sortedEvs) {
     const evMs = new Date(ev.TimeIso).getTime();
     if (evMs < t0 || evMs > t1) continue;
