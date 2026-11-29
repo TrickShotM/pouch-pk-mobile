@@ -1,4 +1,14 @@
-﻿<!DOCTYPE html>
+﻿<div id="pkCleanBar">
+  <div id="pkCleanTop"><span id="pkNextTag">Next: --:--</span><span id="pkSyncTag">Synced --:--</span></div>
+  <div id="pkMetricRow">
+    <div class="pkMetricCard"><div class="pkMetricLbl">NICOTINE</div><div id="pkNicVal" class="pkMetricVal">-- ng/mL</div><div id="pkNicSub" class="pkMetricSub">L --% · R --% · Tin --</div></div>
+    <div class="pkMetricCard"><div class="pkMetricLbl">CAFFEINE</div><div id="pkCafVal" class="pkMetricVal">-- / -- mg</div><div id="pkCafSub" class="pkMetricSub">Active -- + Gut --</div></div>
+  </div>
+  <div id="pkRowBaly" class="pkDoseRow"></div>
+  <div id="pkRowPill" class="pkDoseRow"><button id="pkBtnRemBoth" type="button">Remove Both</button></div>
+  <div id="pkCleanMsg"></div>
+</div>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -35,21 +45,14 @@
 .pkMetricLbl{font-size:10px;color:#94a3b8;letter-spacing:.05em}
 .pkMetricVal{font-size:14px;font-weight:700;color:#f8fafc;margin-top:2px}
 .pkMetricSub{font-size:11px;color:#cbd5e1;margin-top:2px}
-#pkActionStrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-#pkActionStrip input[type="number"]{width:64px!important;padding:7px 6px!important;border-radius:8px;background:#111827;color:#fff;border:1px solid #334155;font-weight:700;text-align:center}
-#pkActionStrip button, button[onclick*="logManualPill"], .b-amber{width:auto!important;max-width:max-content!important;min-width:0!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;padding:8px 11px!important;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer}
+.pkDoseRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+.pkDoseRow input[type="number"]{width:64px!important;padding:7px 6px!important;border-radius:8px;background:#111827;color:#fff;border:1px solid #334155;font-weight:700;text-align:center}
+.pkDoseRow button{width:auto!important;max-width:max-content!important;min-width:0!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;padding:8px 11px!important;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer}
 #pkBtnRemBoth{background:#b45309;color:#fff;border:0}
-#pkCleanMsg{font-size:11px;color:#fcd34d;margin-top:6px;min-height:14px}
+#pkCleanMsg{font-size:11px;color:#fcd34d;margin-top:4px;min-height:14px}
 </style>
 </head>
-$1
-<div id="pkCleanBar">
-  <div id="pkCleanTop"><span id="pkNextTag">Next: --:--</span><span id="pkSyncTag">Synced --:--</span></div>
-  <div id="pkMetricRow">
-    <div class="pkMetricCard"><div class="pkMetricLbl">NICOTINE</div><div id="pkNicVal" class="pkMetricVal">-- ng/mL</div><div id="pkNicSub" class="pkMetricSub">L --% · R --% · Tin --</div></div>
-    <div class="pkMetricCard"><div class="pkMetricLbl">CAFFEINE</div><div id="pkCafVal" class="pkMetricVal">-- / -- mg</div><div id="pkCafSub" class="pkMetricSub">Active -- + Gut --</div></div>
-  </div>
-  <div id="pkActionStrip"><button id="pkBtnRemBoth" type="button">Remove Both</button></div>
+<div id="pkActionStrip"><button id="pkBtnRemBoth" type="button">Remove Both</button></div>
   <div id="pkCleanMsg"></div>
 </div>
 <div class="card">
@@ -89,7 +92,7 @@ $1
 const CLOUD = { gistId: '07af93dffde5d97cdb015379e6b442c8', token: (localStorage.getItem('pk_gh_token') || (function(){ const t = prompt('Paste GitHub PAT for Gist sync:'); if(t){ localStorage.setItem('pk_gh_token', t.trim()); } return (localStorage.getItem('pk_gh_token') || ''); })()), ntfy: 'Trick-PKCF-1928' };
 let cfg = { CaffeineTargetMg:370, CaffeineTaperMgPerHour:10, CaffeineTaperFloorMg:350, NicotineTargetNgMl:14, NicotineFloorNgMl:8, PouchMg:1.5, PouchesPerTin:15, StockLeft:11, DwellMinutes:25, BreakMinutes:30, GumMg:2.0, BalyMgPer100Ml:24 };
 let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_LEFT', NextActionTimeIso:new Date(Date.now()+25*60000).toISOString(), Events:[] };
-let taperStartTime = new Date(), taperStartTarget = 370, currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, rRem = 0, lCap = 0.87, rCap = 0.87, schedIds = [];
+
 
 function getEffCafTarget(dt) {
   if (cfg.CaffeineTaperMgPerHour > 0 && taperStartTarget > cfg.CaffeineTaperFloorMg) {
@@ -119,7 +122,7 @@ async function rescheduleAlerts(pts) {
   const nextMs = new Date(ses.NextActionTimeIso).getTime();
   const id1 = await sendNtfy('Pouch Timer Ready', 'Next step: ' + ses.NextActionType + ' (' + cfg.PouchMg + ' mg)', nextMs, 'high', 'alarm_clock');
   if (id1) schedIds.push(id1);
-  let sawAbove = currNg > (cfg.NicotineFloorNgMl + 0.5);
+
   let fPt = null;
   for (const p of pts) {
     if (!p.future) continue;
@@ -209,7 +212,7 @@ function computeSeries() {
     if (gr > 0) { const d = gr*0.085; gr -= d; absN += d; }
     nicMass = nicMass*(1 - 0.005776) + absN; const ng = (nicMass*1000)/180; if (ng > peakN) peakN = ng;
     const absC = cafGut * 0.065; cafGut -= absC; cafBody = cafBody*(1 - 0.0023105) + absC; if (cafBody > peakC) peakC = cafBody;
-    if (Math.abs(cur - now) < 36000) { currNg = ng; currCaf = cafBody; currCafGut = cafGut; lRem = lr; rRem = rr; }
+
     pts.push({ time: cur, ng, caf: cafBody, future: cur > now });
   }
   return { pts, peakN, peakC };
@@ -318,7 +321,7 @@ setInterval(() => {
   }
   const onBrk = ['PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType);
   document.getElementById('btnEndBrk').disabled = !onBrk; document.getElementById('btnExtBrk').disabled = !onBrk;
-  if (currNg <= cfg.NicotineFloorNgMl && onBrk) { ses.NextActionTimeIso = new Date().toISOString(); advanceStep(); return; }
+
   const remMs = new Date(ses.NextActionTimeIso) - now;
   if (remMs <= 0) { advanceStep(); return; }
   const mm = String(Math.floor(remMs/60000)).padStart(2,'0'), ss = String(Math.floor((remMs%60000)/1000)).padStart(2,'0');
@@ -335,14 +338,17 @@ pullCloud(true);
 </style>
 <script id="pk-v2-script">
 (function(){
-  const strip = document.getElementById("pkActionStrip");
+  const rowBaly = document.getElementById("pkRowBaly");
+  const rowPill = document.getElementById("pkRowPill");
   const remBtn = document.getElementById("pkBtnRemBoth");
   const msgEl = document.getElementById("pkCleanMsg");
-  const pillInp = document.getElementById("inpPill");
-  const pillBtn = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").trim() === "Log Pill" || (b.getAttribute("onclick") || "").includes("logManualPill"));
-  const mlInp = document.getElementById("inpMl") || Array.from(document.querySelectorAll("input[type=number]")).find(i => i !== pillInp);
-  const mlBtn = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").includes("Log Baly"));
-  if (strip) { [mlInp, mlBtn, pillInp, pillBtn].forEach(el => { if (el) strip.appendChild(el); }); }
+  const allBtns = Array.from(document.querySelectorAll("button")).filter(b => b.id !== "pkBtnRemBoth");
+  const pillBtn = allBtns.find(b => (b.textContent || "").trim() === "Log Pill" || (b.getAttribute("onclick") || "").includes("logManualPill"));
+  const pillInp = document.getElementById("inpPill") || (pillBtn && pillBtn.previousElementSibling && pillBtn.previousElementSibling.tagName === "INPUT" ? pillBtn.previousElementSibling : null);
+  const mlBtn = allBtns.find(b => (b.textContent || "").includes("Log Baly"));
+  const mlInp = document.getElementById("inpMl") || (mlBtn && mlBtn.previousElementSibling && mlBtn.previousElementSibling.tagName === "INPUT" ? mlBtn.previousElementSibling : Array.from(document.querySelectorAll("input[type=number]")).find(i => i !== pillInp));
+  if (rowBaly) { [mlInp, mlBtn].forEach(el => { if (el) rowBaly.appendChild(el); }); }
+  if (rowPill) { [pillInp, pillBtn, remBtn].forEach(el => { if (el) rowPill.appendChild(el); }); }
   async function syncGistNow(nowIso) {
     const gistId = (window.GIST_ID || window.gistId || localStorage.getItem("pk_gist_id") || "07af93dffde5d97cdb015379e6b442c8").trim();
     const tok = (window.GH_TOKEN || window.ghToken || localStorage.getItem("pk_gh_token") || localStorage.getItem("github_token") || "").trim();
@@ -359,9 +365,7 @@ pullCloud(true);
     const targetSes = parsed.ses || parsed.session || window.ses || {};
     const ev = { Time: nowIso, TimeIso: nowIso, Type: "BOTH_OUT", Mg: 0, Pouch: (targetSes.PouchCount || 0), Note: "Removed both pouches manually (mobile)" };
     if (!Array.isArray(targetSes.Events)) targetSes.Events = [];
-    targetSes.Events.push(ev);
-    targetSes.UpdatedAtIso = nowIso;
-    targetSes.NextActionType = "PLACE_LEFT";
+    targetSes.Events.push(ev); targetSes.UpdatedAtIso = nowIso; targetSes.NextActionType = "PLACE_LEFT";
     if ("LeftRem" in targetSes) targetSes.LeftRem = 0; if ("RightRem" in targetSes) targetSes.RightRem = 0;
     if (parsed.ses) parsed.ses = targetSes; else if (parsed.session) parsed.session = targetSes; else parsed = { ses: targetSes };
     const pRes = await fetch("https://api.github.com/gists/" + gistId, { method: "PATCH", headers: hdr, body: JSON.stringify({ files: { [fName]: { content: JSON.stringify(parsed) } } }) });
@@ -370,8 +374,7 @@ pullCloud(true);
   }
   if (remBtn) {
     remBtn.addEventListener("click", async () => {
-      remBtn.disabled = true;
-      if (msgEl) msgEl.textContent = "Logging BOTH_OUT...";
+      remBtn.disabled = true; if (msgEl) msgEl.textContent = "Logging BOTH_OUT...";
       try {
         const nowIso = new Date().toISOString();
         const s = window.ses || window.session || window.state;
@@ -387,29 +390,53 @@ pullCloud(true);
       } catch (e) { if (msgEl) msgEl.textContent = "Sync error: " + e.message; } finally { remBtn.disabled = false; }
     });
   }
+  function scrapeNumbersFromText() {
+    const txt = (document.body.innerText || "").replace(/\s+/g, " ");
+    const nicM = txt.match(/([0-9]+(?:\.[0-9]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?)\s*ng\/mL/i);
+    const lrM = txt.match(/L:\s*([0-9]+)%\s*R:\s*([0-9]+)%/i);
+    const leftM = txt.match(/Left:\s*([0-9]+)/i);
+    const cafM = txt.match(/([0-9]+(?:\.[0-9]+)?)\s*mg\s*active(?:\s*\(\+?([0-9]+(?:\.[0-9]+)?)\s*gut[^\)]*\))?\s*vs\s*([0-9]+(?:\.[0-9]+)?)\s*mg/i);
+    const nextM = txt.match(/Next\s*\(([^)]+)\)\s*in\s*([0-9]{2}:[0-9]{2})/i);
+    const syncM = txt.match(/Synced\s*([0-9]{2}:[0-9]{2})/i);
+    return { nicM, lrM, leftM, cafM, nextM, syncM };
+  }
   function refreshSummaryCards() {
-    const s = window.ses || window.session || window.state;
     const nextEl = document.getElementById("pkNextTag"); const syncEl = document.getElementById("pkSyncTag");
     const nicV = document.getElementById("pkNicVal"); const nicS = document.getElementById("pkNicSub");
     const cafV = document.getElementById("pkCafVal"); const cafS = document.getElementById("pkCafSub");
-    if (!s || !nextEl) return;
-    const remSec = s.NextActionTimeIso ? Math.max(0, Math.floor((new Date(s.NextActionTimeIso).getTime() - Date.now()) / 1000)) : 0;
-    const mm = String(Math.floor(remSec / 60)).padStart(2, "0"); const ss = String(remSec % 60).padStart(2, "0");
-    nextEl.textContent = (s.NextActionType || "NEXT") + " · " + mm + ":" + ss;
-    if (syncEl && s.UpdatedAtIso) { const d = new Date(s.UpdatedAtIso); if (!isNaN(d)) syncEl.textContent = "Synced " + d.toTimeString().slice(0,5); }
-    const curNg = (typeof window.currNg === "number") ? window.currNg.toFixed(1) : "--";
-    const tgtNg = (window.cfg && window.cfg.NicotineTargetNgMl) ? window.cfg.NicotineTargetNgMl : 14;
-    if (nicV) nicV.textContent = curNg + " / " + tgtNg + " ng/mL";
-    const lPct = (typeof window.leftPct === "number") ? Math.round(window.leftPct) : "--";
-    const rPct = (typeof window.rightPct === "number") ? Math.round(window.rightPct) : "--";
-    const tin = (window.cfg && typeof window.cfg.StockLeft === "number") ? window.cfg.StockLeft : "--";
-    if (nicS) nicS.textContent = "L " + lPct + "% · R " + rPct + "% · Left " + tin;
-    const act = (typeof window.currCaf === "number") ? Math.round(window.currCaf) : "--";
-    const gut = (typeof window.currCafGut === "number") ? Math.round(window.currCafGut) : 0;
-    const tot = (act !== "--") ? (Number(act) + Number(gut)) : "--";
-    const tgtCaf = (window.cfg && window.cfg.CaffeineTargetMg) ? window.cfg.CaffeineTargetMg : 370;
-    if (cafV) cafV.textContent = tot + " / " + tgtCaf + " mg";
-    if (cafS) cafS.textContent = "Active " + act + " mg · +" + gut + " gut";
+    if (!nextEl) return;
+    const s = window.ses || window.session || window.state || {};
+    const sc = scrapeNumbersFromText();
+    if (sc.nextM) nextEl.textContent = sc.nextM[1] + " · " + sc.nextM[2];
+    else if (s.NextActionTimeIso) {
+      const remSec = Math.max(0, Math.floor((new Date(s.NextActionTimeIso).getTime() - Date.now()) / 1000));
+      nextEl.textContent = (s.NextActionType || "NEXT") + " · " + String(Math.floor(remSec/60)).padStart(2,"0") + ":" + String(remSec%60).padStart(2,"0");
+    }
+    if (syncEl) {
+      if (sc.syncM) syncEl.textContent = "Synced " + sc.syncM[1];
+      else if (s.UpdatedAtIso) { const d = new Date(s.UpdatedAtIso); if (!isNaN(d)) syncEl.textContent = "Synced " + d.toTimeString().slice(0,5); }
+    }
+    if (nicV) {
+      if (sc.nicM) nicV.textContent = sc.nicM[1] + " / " + sc.nicM[2] + " ng/mL";
+      else if (typeof window.currNg === "number") nicV.textContent = window.currNg.toFixed(1) + " / " + ((window.cfg && window.cfg.NicotineTargetNgMl) || 14) + " ng/mL";
+    }
+    if (nicS) {
+      const lStr = sc.lrM ? sc.lrM[1] : ((typeof window.leftPct === "number") ? Math.round(window.leftPct) : "--");
+      const rStr = sc.lrM ? sc.lrM[2] : ((typeof window.rightPct === "number") ? Math.round(window.rightPct) : "--");
+      const tStr = sc.leftM ? sc.leftM[1] : ((window.cfg && typeof window.cfg.StockLeft === "number") ? window.cfg.StockLeft : "--");
+      nicS.textContent = "L " + lStr + "% · R " + rStr + "% · Tin " + tStr;
+    }
+    if (cafV && cafS) {
+      if (sc.cafM) {
+        const act = parseFloat(sc.cafM[1]) || 0; const gut = parseFloat(sc.cafM[2]) || 0; const tgt = parseFloat(sc.cafM[3]) || 370;
+        cafV.textContent = Math.round(act + gut) + " / " + tgt + " mg";
+        cafS.textContent = "Active " + Math.round(act) + " mg · +" + Math.round(gut) + " gut";
+      } else if (typeof window.currCaf === "number") {
+        const act = Math.round(window.currCaf); const gut = Math.round(window.currCafGut || 0); const tgt = (window.cfg && window.cfg.CaffeineTargetMg) || 370;
+        cafV.textContent = (act + gut) + " / " + tgt + " mg";
+        cafS.textContent = "Active " + act + " mg · +" + gut + " gut";
+      }
+    }
   }
   refreshSummaryCards(); setInterval(refreshSummaryCards, 1000);
 })();
