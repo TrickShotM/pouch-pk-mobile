@@ -381,9 +381,23 @@ function computeSeries() {
       else if (e.Type === 'CAFFEINE') cafGut += e.Mg;
       idx++;
     }
-    if (cur > now && (ses.NextActionType === 'PLACE_POUCH') && Math.abs(cur - nextT) < 36000) {
-      const fBio = getRecommendedMg() * 0.46;
-      lr = fBio; rr = 0; lRate = 0.036;
+    if (cur > now && !ses.SessionEnded) {
+      const dwellMs = Number(cfg.DwellMinutes || 40) * 60000;
+      const brkMs   = Number(cfg.BreakMinutes || 30) * 60000;
+      const fBio    = getRecommendedMg() * 0.46;
+      if (ses.NextActionType === 'REMOVE_POUCH') {
+        const remAt   = nextT.getTime() <= now.getTime() ? (now.getTime() + 60000) : nextT.getTime();
+        const placeAt = remAt + brkMs;
+        const endAt   = placeAt + dwellMs;
+        if (Math.abs(cur.getTime() - remAt) < 36000) { lr = 0; rr = 0; }
+        else if (Math.abs(cur.getTime() - placeAt) < 36000) { lr = fBio; rr = 0; lRate = 0.036; }
+        else if (Math.abs(cur.getTime() - endAt) < 36000) { lr = 0; rr = 0; }
+      } else {
+        const placeAt = nextT.getTime() <= now.getTime() ? (now.getTime() + 60000) : nextT.getTime();
+        const endAt   = placeAt + dwellMs;
+        if (Math.abs(cur.getTime() - placeAt) < 36000) { lr = fBio; rr = 0; lRate = 0.036; }
+        else if (Math.abs(cur.getTime() - endAt) < 36000) { lr = 0; rr = 0; }
+      }
     }
     let absN = 0;
     if (lr > 0) { const d = lr*lRate; lr -= d; absN += d; }
