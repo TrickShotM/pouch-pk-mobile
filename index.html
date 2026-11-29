@@ -21,9 +21,41 @@
   canvas { width:100%; height:210px; display:block; background:#151b24; border-radius:8px; }
   .log { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; max-height:170px; overflow-y:auto; white-space:pre-wrap; color:#d1d5db; line-height:1.4; }
   .badge { font-size:11px; padding:2px 8px; border-radius:99px; background:#1e3a8a; color:#93c5fd; float:right; }
+
+/* === REMOVE BOTH MOBILE CSS === */ #btnRemBothMobile{background:#b45309;color:#fff;border:0;border-radius:10px;font-weight:700;padding:10px 12px;cursor:pointer} #pkRemBothStatus{font-size:11px;color:#fcd34d;margin-top:6px;min-height:14px} /* === END REMOVE BOTH MOBILE CSS === */
+
+/* === PK MOBILE CLEAN CSS === */
+#pkCleanBar{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin:8px 0}
+#pkCleanTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700}
+#pkNextTag{color:#6ee7b7}
+#pkSyncTag{background:#1e1b4b;color:#c4b5fd;padding:2px 8px;border-radius:999px;font-size:11px}
+#pkMetricRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.pkMetricCard{background:#111827;border-radius:8px;padding:8px}
+.pkMetricLbl{font-size:10px;color:#94a3b8;letter-spacing:.05em}
+.pkMetricVal{font-size:14px;font-weight:700;color:#f8fafc;margin-top:2px}
+.pkMetricSub{font-size:11px;color:#cbd5e1;margin-top:2px}
+#pkActionStrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#pkActionStrip input[type="number"]{width:64px!important;padding:7px 6px!important;border-radius:8px;background:#111827;color:#fff;border:1px solid #334155;font-weight:700;text-align:center}
+#pkActionStrip button{width:auto!important;flex:0 0 auto!important;padding:8px 11px!important;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;border:0}
+#pkBtnRemBoth{background:#b45309;color:#fff}
+#pkCleanMsg{font-size:11px;color:#fcd34d;margin-top:6px;min-height:14px}
+/* === END PK MOBILE CLEAN CSS === */
 </style>
 </head>
 <body>
+<!-- === PK MOBILE CLEAN UI === -->
+<div id="pkCleanBar">
+  <div id="pkCleanTop"><span id="pkNextTag">Next: --:--</span><span id="pkSyncTag">Synced --:--</span></div>
+  <div id="pkMetricRow">
+    <div class="pkMetricCard"><div class="pkMetricLbl">NICOTINE</div><div id="pkNicVal" class="pkMetricVal">-- ng/mL</div><div id="pkNicSub" class="pkMetricSub">L --% · R --% · Tin --</div></div>
+    <div class="pkMetricCard"><div class="pkMetricLbl">CAFFEINE</div><div id="pkCafVal" class="pkMetricVal">-- / -- mg</div><div id="pkCafSub" class="pkMetricSub">Active -- + Gut --</div></div>
+  </div>
+  <div id="pkActionStrip">
+    <button id="pkBtnRemBoth" type="button">Remove Both</button>
+  </div>
+  <div id="pkCleanMsg"></div>
+</div>
+<!-- === END PK MOBILE CLEAN UI === -->
 <div class="card">
   <div><span id="syncBadge" class="badge">Connecting...</span></div>
   <div id="stats" class="stat-main">Syncing Gist...</div>
@@ -301,5 +333,183 @@ setInterval(() => {
 setInterval(() => pullCloud(false), 25000);
 pullCloud(true);
 </script>
+<style id="pk-compact-ui">.status-card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:10px}.status-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700;color:#6ee7b7}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric-box{background:#111827;border-radius:8px;padding:8px}.metric-sub{font-size:11px;color:#94a3b8;margin-top:2px}.dose-grid{display:grid;grid-template-columns:72px 1fr;gap:8px;margin-bottom:10px}.dose-grid button{width:auto!important;min-width:0!important}
+/* === REMOVE BOTH MOBILE CSS === */ #btnRemBothMobile{background:#b45309;color:#fff;border:0;border-radius:10px;font-weight:700;padding:10px 12px;cursor:pointer} #pkRemBothStatus{font-size:11px;color:#fcd34d;margin-top:6px;min-height:14px} /* === END REMOVE BOTH MOBILE CSS === */
+
+/* === PK MOBILE CLEAN CSS === */
+#pkCleanBar{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin:8px 0}
+#pkCleanTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700}
+#pkNextTag{color:#6ee7b7}
+#pkSyncTag{background:#1e1b4b;color:#c4b5fd;padding:2px 8px;border-radius:999px;font-size:11px}
+#pkMetricRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.pkMetricCard{background:#111827;border-radius:8px;padding:8px}
+.pkMetricLbl{font-size:10px;color:#94a3b8;letter-spacing:.05em}
+.pkMetricVal{font-size:14px;font-weight:700;color:#f8fafc;margin-top:2px}
+.pkMetricSub{font-size:11px;color:#cbd5e1;margin-top:2px}
+#pkActionStrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#pkActionStrip input[type="number"]{width:64px!important;padding:7px 6px!important;border-radius:8px;background:#111827;color:#fff;border:1px solid #334155;font-weight:700;text-align:center}
+#pkActionStrip button{width:auto!important;flex:0 0 auto!important;padding:8px 11px!important;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;border:0}
+#pkBtnRemBoth{background:#b45309;color:#fff}
+#pkCleanMsg{font-size:11px;color:#fcd34d;margin-top:6px;min-height:14px}
+/* === END PK MOBILE CLEAN CSS === */
+</style>
+<!-- === REMOVE BOTH MOBILE === --><div id="pkRemBothWrap" style="margin-bottom:10px;"><button id="btnRemBothMobile" type="button">Remove Both</button><div id="pkRemBothStatus"></div></div><!-- === END REMOVE BOTH MOBILE === -->
+// === REMOVE BOTH MOBILE JS ===
+(function(){
+  const btn = document.getElementById("btnRemBothMobile");
+  const stEl = document.getElementById("pkRemBothStatus");
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    if (stEl) stEl.textContent = "Logging BOTH_OUT & syncing to Gist...";
+    try {
+      const nowIso = new Date().toISOString();
+      const gistId = (window.GIST_ID || window.gistId || localStorage.getItem("pk_gist_id") || "07af93dffde5d97cdb015379e6b442c8").trim();
+      const tok = (window.GH_TOKEN || window.ghToken || localStorage.getItem("pk_gh_token") || localStorage.getItem("github_token") || "").trim();
+      const ev = { Time: nowIso, Type: "BOTH_OUT", Mg: 0, Pouch: 0, Note: "Removed both pouches manually (mobile)" };
+      let stateObj = null;
+      for (const k of ["state", "session", "ses", "appState", "pkState"]) {
+        if (window[k] && typeof window[k] === "object") { stateObj = window[k]; break; }
+      }
+      if (stateObj) {
+        if (!Array.isArray(stateObj.Events) && Array.isArray(stateObj.events)) stateObj.Events = stateObj.events;
+        if (!Array.isArray(stateObj.Events)) stateObj.Events = [];
+        stateObj.Events.push(ev);
+        stateObj.UpdatedAtIso = nowIso;
+        stateObj.NextActionType = "PLACE_LEFT";
+        if ("LeftRem" in stateObj) stateObj.LeftRem = 0;
+        if ("RightRem" in stateObj) stateObj.RightRem = 0;
+      }
+      if (typeof window.render === "function") window.render();
+      if (typeof window.renderAll === "function") window.renderAll();
+      if (typeof window.updateUI === "function") window.updateUI();
+      let synced = false;
+      for (const fnName of ["pushCloudState", "pushGist", "syncNow", "saveToGist", "pushState"]) {
+        if (typeof window[fnName] === "function") { await window[fnName](stateObj); synced = true; break; }
+      }
+      if (!synced && tok && gistId) {
+        const hdr = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" };
+        const gRes = await fetch("https://api.github.com/gists/" + gistId, { headers: hdr });
+        if (!gRes.ok) throw new Error("Gist GET HTTP " + gRes.status);
+        const gJson = await gRes.json();
+        const fName = Object.keys(gJson.files || {}).find(n => n.includes("state")) || "pouch_pk_state.json";
+        let parsed = {};
+        try { parsed = JSON.parse((gJson.files[fName] && gJson.files[fName].content) || "{}"); } catch (_) {}
+        const targetSes = parsed.ses || parsed.session || stateObj || {};
+        if (!Array.isArray(targetSes.Events)) targetSes.Events = [];
+        targetSes.Events.push(ev);
+        targetSes.UpdatedAtIso = nowIso;
+        targetSes.NextActionType = "PLACE_LEFT";
+        if (parsed.ses) parsed.ses = targetSes; else if (parsed.session) parsed.session = targetSes; else parsed = { ses: targetSes };
+        const pRes = await fetch("https://api.github.com/gists/" + gistId, { method: "PATCH", headers: hdr, body: JSON.stringify({ files: { [fName]: { content: JSON.stringify(parsed) } } }) });
+        if (!pRes.ok) throw new Error("Gist PATCH HTTP " + pRes.status);
+        synced = true;
+      }
+      if (stEl) stEl.textContent = synced ? ("BOTH_OUT logged & synced (" + new Date().toLocaleTimeString() + ")") : "BOTH_OUT logged locally (set pk_gh_token in browser to sync Gist).";
+    } catch (err) {
+      if (stEl) stEl.textContent = "Sync error: " + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+// === END REMOVE BOTH MOBILE JS ===
+// === PK MOBILE CLEAN JS ===
+(function(){
+  const strip = document.getElementById("pkActionStrip");
+  const remBtn = document.getElementById("pkBtnRemBoth");
+  const msgEl = document.getElementById("pkCleanMsg");
+  const pillInp = document.getElementById("inpPill");
+  const pillBtn = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").trim() === "Log Pill" || (b.getAttribute("onclick") || "").includes("logManualPill"));
+  const mlInp = document.getElementById("inpMl") || Array.from(document.querySelectorAll("input[type=number]")).find(i => i !== pillInp);
+  const mlBtn = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").includes("Log Baly"));
+  if (strip) {
+    [mlInp, mlBtn, pillInp, pillBtn].forEach(el => { if (el) strip.appendChild(el); });
+  }
+  async function syncGistNow(nowIso) {
+    const gistId = (window.GIST_ID || window.gistId || localStorage.getItem("pk_gist_id") || "07af93dffde5d97cdb015379e6b442c8").trim();
+    const tok = (window.GH_TOKEN || window.ghToken || localStorage.getItem("pk_gh_token") || localStorage.getItem("github_token") || "").trim();
+    for (const fn of ["pushCloudState", "pushGist", "syncNow", "saveToGist", "pushState"]) {
+      if (typeof window[fn] === "function") { await window[fn](window.ses || window.session || window.state); return true; }
+    }
+    if (!tok || !gistId) return false;
+    const hdr = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" };
+    const gRes = await fetch("https://api.github.com/gists/" + gistId, { headers: hdr });
+    if (!gRes.ok) throw new Error("GET HTTP " + gRes.status);
+    const gJson = await gRes.json();
+    const fName = Object.keys(gJson.files || {}).find(n => n.includes("state")) || "pouch_pk_state.json";
+    let parsed = {}; try { parsed = JSON.parse((gJson.files[fName] && gJson.files[fName].content) || "{}"); } catch (_) {}
+    const targetSes = parsed.ses || parsed.session || window.ses || {};
+    const ev = { Time: nowIso, TimeIso: nowIso, Type: "BOTH_OUT", Mg: 0, Pouch: (targetSes.PouchCount || 0), Note: "Removed both pouches manually (mobile)" };
+    if (!Array.isArray(targetSes.Events)) targetSes.Events = [];
+    targetSes.Events.push(ev);
+    targetSes.UpdatedAtIso = nowIso;
+    targetSes.NextActionType = "PLACE_LEFT";
+    if ("LeftRem" in targetSes) targetSes.LeftRem = 0;
+    if ("RightRem" in targetSes) targetSes.RightRem = 0;
+    if (parsed.ses) parsed.ses = targetSes; else if (parsed.session) parsed.session = targetSes; else parsed = { ses: targetSes };
+    const pRes = await fetch("https://api.github.com/gists/" + gistId, { method: "PATCH", headers: hdr, body: JSON.stringify({ files: { [fName]: { content: JSON.stringify(parsed) } } }) });
+    if (!pRes.ok) throw new Error("PATCH HTTP " + pRes.status);
+    return true;
+  }
+  if (remBtn) {
+    remBtn.addEventListener("click", async () => {
+      remBtn.disabled = true;
+      if (msgEl) msgEl.textContent = "Logging BOTH_OUT...";
+      try {
+        const nowIso = new Date().toISOString();
+        const s = window.ses || window.session || window.state;
+        if (s) {
+          if (!Array.isArray(s.Events)) s.Events = [];
+          s.Events.push({ Time: nowIso, TimeIso: nowIso, Type: "BOTH_OUT", Mg: 0, Pouch: (s.PouchCount || 0), Note: "Removed both pouches manually (mobile)" });
+          s.UpdatedAtIso = nowIso;
+          s.NextActionType = "PLACE_LEFT";
+          if ("LeftRem" in s) s.LeftRem = 0; if ("RightRem" in s) s.RightRem = 0;
+        }
+        for (const fn of ["render", "renderAll", "updateUI", "drawChart"]) { if (typeof window[fn] === "function") window[fn](); }
+        const ok = await syncGistNow(nowIso);
+        if (msgEl) msgEl.textContent = ok ? ("BOTH_OUT synced (" + new Date().toLocaleTimeString() + ")") : "BOTH_OUT added (add pk_gh_token in localStorage for Gist sync).";
+      } catch (e) {
+        if (msgEl) msgEl.textContent = "Sync error: " + e.message;
+      } finally {
+        remBtn.disabled = false;
+      }
+    });
+  }
+  function refreshSummaryCards() {
+    const s = window.ses || window.session || window.state;
+    const nextEl = document.getElementById("pkNextTag");
+    const syncEl = document.getElementById("pkSyncTag");
+    const nicV = document.getElementById("pkNicVal");
+    const nicS = document.getElementById("pkNicSub");
+    const cafV = document.getElementById("pkCafVal");
+    const cafS = document.getElementById("pkCafSub");
+    if (!s || !nextEl) return;
+    const remSec = s.NextActionTimeIso ? Math.max(0, Math.floor((new Date(s.NextActionTimeIso).getTime() - Date.now()) / 1000)) : 0;
+    const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+    const ss = String(remSec % 60).padStart(2, "0");
+    nextEl.textContent = (s.NextActionType || "NEXT") + " · " + mm + ":" + ss;
+    if (syncEl && s.UpdatedAtIso) {
+      const d = new Date(s.UpdatedAtIso);
+      if (!isNaN(d)) syncEl.textContent = "Synced " + d.toTimeString().slice(0,5);
+    }
+    const curNg = (typeof window.currNg === "number") ? window.currNg.toFixed(1) : "--";
+    const tgtNg = (window.cfg && window.cfg.NicotineTargetNgMl) ? window.cfg.NicotineTargetNgMl : 14;
+    if (nicV) nicV.textContent = curNg + " / " + tgtNg + " ng/mL";
+    const lPct = (typeof window.leftPct === "number") ? Math.round(window.leftPct) : "--";
+    const rPct = (typeof window.rightPct === "number") ? Math.round(window.rightPct) : "--";
+    const tin = (window.cfg && typeof window.cfg.StockLeft === "number") ? window.cfg.StockLeft : "--";
+    if (nicS) nicS.textContent = "L " + lPct + "% · R " + rPct + "% · Left " + tin;
+    const act = (typeof window.currCaf === "number") ? Math.round(window.currCaf) : "--";
+    const gut = (typeof window.currCafGut === "number") ? Math.round(window.currCafGut) : 0;
+    const tot = (act !== "--") ? (Number(act) + Number(gut)) : "--";
+    const tgtCaf = (window.cfg && window.cfg.CaffeineTargetMg) ? window.cfg.CaffeineTargetMg : 370;
+    if (cafV) cafV.textContent = tot + " / " + tgtCaf + " mg";
+    if (cafS) cafS.textContent = "Active " + act + " mg · +" + gut + " gut";
+  }
+  refreshSummaryCards();
+  setInterval(refreshSummaryCards, 1000);
+})();
+// === END PK MOBILE CLEAN JS ===
 </body>
 </html>
