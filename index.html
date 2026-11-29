@@ -338,10 +338,7 @@ pullCloud(true);
 </style>
 <script id="pk-v2-script">
 (function(){
-  const rowBaly = document.getElementById("pkRowBaly");
-  const rowPill = document.getElementById("pkRowPill");
-  const remBtn = document.getElementById("pkBtnRemBoth");
-  const msgEl = document.getElementById("pkCleanMsg");
+  const rowBaly = document.getElementById("pkRowBaly"); const rowPill = document.getElementById("pkRowPill"); const remBtn = document.getElementById("pkBtnRemBoth"); const msgEl = document.getElementById("pkCleanMsg");
   const allBtns = Array.from(document.querySelectorAll("button")).filter(b => b.id !== "pkBtnRemBoth");
   const pillBtn = allBtns.find(b => (b.textContent || "").trim() === "Log Pill" || (b.getAttribute("onclick") || "").includes("logManualPill"));
   const pillInp = document.getElementById("inpPill") || (pillBtn && pillBtn.previousElementSibling && pillBtn.previousElementSibling.tagName === "INPUT" ? pillBtn.previousElementSibling : null);
@@ -349,96 +346,46 @@ pullCloud(true);
   const mlInp = document.getElementById("inpMl") || (mlBtn && mlBtn.previousElementSibling && mlBtn.previousElementSibling.tagName === "INPUT" ? mlBtn.previousElementSibling : Array.from(document.querySelectorAll("input[type=number]")).find(i => i !== pillInp));
   if (rowBaly) { [mlInp, mlBtn].forEach(el => { if (el) rowBaly.appendChild(el); }); }
   if (rowPill) { [pillInp, pillBtn, remBtn].forEach(el => { if (el) rowPill.appendChild(el); }); }
-  async function syncGistNow(nowIso) {
-    const gistId = (window.GIST_ID || window.gistId || localStorage.getItem("pk_gist_id") || "07af93dffde5d97cdb015379e6b442c8").trim();
-    const tok = (window.GH_TOKEN || window.ghToken || localStorage.getItem("pk_gh_token") || localStorage.getItem("github_token") || "").trim();
-    for (const fn of ["pushCloudState", "pushGist", "syncNow", "saveToGist", "pushState"]) {
-      if (typeof window[fn] === "function") { await window[fn](window.ses || window.session || window.state); return true; }
-    }
-    if (!tok || !gistId) return false;
-    const hdr = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" };
-    const gRes = await fetch("https://api.github.com/gists/" + gistId, { headers: hdr });
-    if (!gRes.ok) throw new Error("GET HTTP " + gRes.status);
-    const gJson = await gRes.json();
-    const fName = Object.keys(gJson.files || {}).find(n => n.includes("state")) || "pouch_pk_state.json";
-    let parsed = {}; try { parsed = JSON.parse((gJson.files[fName] && gJson.files[fName].content) || "{}"); } catch (_) {}
-    const targetSes = parsed.ses || parsed.session || window.ses || {};
-    const ev = { Time: nowIso, TimeIso: nowIso, Type: "BOTH_OUT", Mg: 0, Pouch: (targetSes.PouchCount || 0), Note: "Removed both pouches manually (mobile)" };
-    if (!Array.isArray(targetSes.Events)) targetSes.Events = [];
-    targetSes.Events.push(ev); targetSes.UpdatedAtIso = nowIso; targetSes.NextActionType = "PLACE_LEFT";
-    if ("LeftRem" in targetSes) targetSes.LeftRem = 0; if ("RightRem" in targetSes) targetSes.RightRem = 0;
-    if (parsed.ses) parsed.ses = targetSes; else if (parsed.session) parsed.session = targetSes; else parsed = { ses: targetSes };
-    const pRes = await fetch("https://api.github.com/gists/" + gistId, { method: "PATCH", headers: hdr, body: JSON.stringify({ files: { [fName]: { content: JSON.stringify(parsed) } } }) });
-    if (!pRes.ok) throw new Error("PATCH HTTP " + pRes.status);
-    return true;
-  }
   if (remBtn) {
     remBtn.addEventListener("click", async () => {
-      remBtn.disabled = true; if (msgEl) msgEl.textContent = "Logging BOTH_OUT...";
+      remBtn.disabled = true; if (msgEl) msgEl.textContent = "Removing both pouches & syncing...";
       try {
         const nowIso = new Date().toISOString();
-        const s = window.ses || window.session || window.state;
-        if (s) {
-          if (!Array.isArray(s.Events)) s.Events = [];
-          s.Events.push({ Time: nowIso, TimeIso: nowIso, Type: "BOTH_OUT", Mg: 0, Pouch: (s.PouchCount || 0), Note: "Removed both pouches manually (mobile)" });
-          s.UpdatedAtIso = nowIso; s.NextActionType = "PLACE_LEFT";
-          if ("LeftRem" in s) s.LeftRem = 0; if ("RightRem" in s) s.RightRem = 0;
+        if (typeof ses === "object" && ses) {
+          if (!Array.isArray(ses.Events)) ses.Events = [];
+          ses.Events.push({ TimeIso: nowIso, Type: "BOTH_OUT", Mg: (typeof cfg === "object" && cfg && cfg.PouchMg) ? cfg.PouchMg : 1.5, Pouch: (ses.PouchCount || 0), Note: "Removed both pouches manually (mobile)" });
+          ses.UpdatedAtIso = nowIso; ses.NextActionType = "PLACE_LEFT";
+          if ("LeftRem" in ses) ses.LeftRem = 0; if ("RightRem" in ses) ses.RightRem = 0;
         }
-        for (const fn of ["render", "renderAll", "updateUI", "drawChart"]) { if (typeof window[fn] === "function") window[fn](); }
-        const ok = await syncGistNow(nowIso);
-        if (msgEl) msgEl.textContent = ok ? ("BOTH_OUT synced (" + new Date().toLocaleTimeString() + ")") : "BOTH_OUT added (add pk_gh_token in localStorage for Gist sync).";
+        if (typeof syncUI === "function") syncUI();
+        if (typeof computeSeries === "function" && typeof drawChart === "function") { computeSeries(); drawChart(); }
+        if (typeof pushCloud === "function") { await pushCloud(); }
+        if (msgEl) msgEl.textContent = "BOTH_OUT synced (" + new Date().toLocaleTimeString() + ")";
       } catch (e) { if (msgEl) msgEl.textContent = "Sync error: " + e.message; } finally { remBtn.disabled = false; }
     });
   }
-  function scrapeNumbersFromText() {
+  function syncCards() {
+    const nextEl = document.getElementById("pkNextTag"); const syncEl = document.getElementById("pkSyncTag"); const nicV = document.getElementById("pkNicVal"); const nicS = document.getElementById("pkNicSub"); const cafV = document.getElementById("pkCafVal"); const cafS = document.getElementById("pkCafSub");
+    if (!nextEl) return;
+    const badge = document.getElementById("syncBadge");
+    if (syncEl && badge && badge.textContent && badge.textContent !== "Connecting...") syncEl.textContent = badge.textContent;
+    if (typeof ses === "object" && ses && ses.NextActionTimeIso) {
+      const remSec = Math.max(0, Math.floor((new Date(ses.NextActionTimeIso).getTime() - Date.now()) / 1000));
+      nextEl.textContent = (ses.NextActionType || "NEXT") + " · " + String(Math.floor(remSec/60)).padStart(2,"0") + ":" + String(remSec%60).padStart(2,"0");
+    }
     const txt = (document.body.innerText || "").replace(/\s+/g, " ");
     const nicM = txt.match(/([0-9]+(?:\.[0-9]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?)\s*ng\/mL/i);
     const lrM = txt.match(/L:\s*([0-9]+)%\s*R:\s*([0-9]+)%/i);
     const leftM = txt.match(/Left:\s*([0-9]+)/i);
     const cafM = txt.match(/([0-9]+(?:\.[0-9]+)?)\s*mg\s*active(?:\s*\(\+?([0-9]+(?:\.[0-9]+)?)\s*gut[^\)]*\))?\s*vs\s*([0-9]+(?:\.[0-9]+)?)\s*mg/i);
-    const nextM = txt.match(/Next\s*\(([^)]+)\)\s*in\s*([0-9]{2}:[0-9]{2})/i);
-    const syncM = txt.match(/Synced\s*([0-9]{2}:[0-9]{2})/i);
-    return { nicM, lrM, leftM, cafM, nextM, syncM };
-  }
-  function refreshSummaryCards() {
-    const nextEl = document.getElementById("pkNextTag"); const syncEl = document.getElementById("pkSyncTag");
-    const nicV = document.getElementById("pkNicVal"); const nicS = document.getElementById("pkNicSub");
-    const cafV = document.getElementById("pkCafVal"); const cafS = document.getElementById("pkCafSub");
-    if (!nextEl) return;
-    const s = window.ses || window.session || window.state || {};
-    const sc = scrapeNumbersFromText();
-    if (sc.nextM) nextEl.textContent = sc.nextM[1] + " · " + sc.nextM[2];
-    else if (s.NextActionTimeIso) {
-      const remSec = Math.max(0, Math.floor((new Date(s.NextActionTimeIso).getTime() - Date.now()) / 1000));
-      nextEl.textContent = (s.NextActionType || "NEXT") + " · " + String(Math.floor(remSec/60)).padStart(2,"0") + ":" + String(remSec%60).padStart(2,"0");
-    }
-    if (syncEl) {
-      if (sc.syncM) syncEl.textContent = "Synced " + sc.syncM[1];
-      else if (s.UpdatedAtIso) { const d = new Date(s.UpdatedAtIso); if (!isNaN(d)) syncEl.textContent = "Synced " + d.toTimeString().slice(0,5); }
-    }
-    if (nicV) {
-      if (sc.nicM) nicV.textContent = sc.nicM[1] + " / " + sc.nicM[2] + " ng/mL";
-      else if (typeof window.currNg === "number") nicV.textContent = window.currNg.toFixed(1) + " / " + ((window.cfg && window.cfg.NicotineTargetNgMl) || 14) + " ng/mL";
-    }
-    if (nicS) {
-      const lStr = sc.lrM ? sc.lrM[1] : ((typeof window.leftPct === "number") ? Math.round(window.leftPct) : "--");
-      const rStr = sc.lrM ? sc.lrM[2] : ((typeof window.rightPct === "number") ? Math.round(window.rightPct) : "--");
-      const tStr = sc.leftM ? sc.leftM[1] : ((window.cfg && typeof window.cfg.StockLeft === "number") ? window.cfg.StockLeft : "--");
-      nicS.textContent = "L " + lStr + "% · R " + rStr + "% · Tin " + tStr;
-    }
-    if (cafV && cafS) {
-      if (sc.cafM) {
-        const act = parseFloat(sc.cafM[1]) || 0; const gut = parseFloat(sc.cafM[2]) || 0; const tgt = parseFloat(sc.cafM[3]) || 370;
-        cafV.textContent = Math.round(act + gut) + " / " + tgt + " mg";
-        cafS.textContent = "Active " + Math.round(act) + " mg · +" + Math.round(gut) + " gut";
-      } else if (typeof window.currCaf === "number") {
-        const act = Math.round(window.currCaf); const gut = Math.round(window.currCafGut || 0); const tgt = (window.cfg && window.cfg.CaffeineTargetMg) || 370;
-        cafV.textContent = (act + gut) + " / " + tgt + " mg";
-        cafS.textContent = "Active " + act + " mg · +" + gut + " gut";
-      }
+    if (nicV && nicM) nicV.textContent = nicM[1] + " / " + nicM[2] + " ng/mL";
+    if (nicS) nicS.textContent = "L " + (lrM ? lrM[1] : "--") + "% · R " + (lrM ? lrM[2] : "--") + "% · Tin " + (leftM ? leftM[1] : "--");
+    if (cafV && cafS && cafM) {
+      const act = parseFloat(cafM[1]) || 0; const gut = parseFloat(cafM[2]) || 0; const tgt = parseFloat(cafM[3]) || 370;
+      cafV.textContent = Math.round(act + gut) + " / " + tgt + " mg"; cafS.textContent = "Active " + Math.round(act) + " mg · +" + Math.round(gut) + " gut";
     }
   }
-  refreshSummaryCards(); setInterval(refreshSummaryCards, 1000);
+  syncCards(); setInterval(syncCards, 1000);
 })();
 </script>
 </body>
