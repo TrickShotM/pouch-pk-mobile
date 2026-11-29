@@ -199,22 +199,19 @@ function getRecommendedMg() {
   if (!avail.length) return Number(cfg.PouchMg || 8.0);
   const tgt = getEffectiveNicTarget();
   if (tgt > 10.0 && avail.some(t => t.mg > 1.5)) avail = avail.filter(t => t.mg > 1.5);
-  if (tgt >= 13.0 && avail.some(t => t.mg > 4.0)) avail = avail.filter(t => t.mg > 4.0);
   const maxStk = Math.max(1, ...avail.map(t => t.stock));
-  const targetAnchor = (tgt - 4.0) * 0.85;
-  const deficitMg = (tgt - (currNg * 0.72)) / 1.45;
-  const idealMg = Math.max(1.5, (0.65 * targetAnchor) + (0.35 * deficitMg));
   let best = avail[0], bestScore = Infinity;
   for (const t of avail) {
-    const mgDiff = Math.abs(idealMg - t.mg);
-    const projPk = (currNg * 0.794) + (t.mg * 1.56); let overPen = t.mg > (idealMg + 1.5) ? (t.mg - (idealMg + 1.5)) * 2.2 : 0; if (projPk > (tgt + 4.5) && avail.some(x => x.mg < t.mg && x.mg >= 6.0)) overPen += (projPk - (tgt + 4.5)) * 1.9;
+    const projPk = (currNg * 0.794) + (t.mg * 1.56);
+    const peakErr = Math.abs(projPk - (tgt + 0.5));
+    const overPen = projPk > (tgt + 1.8) ? (projPk - (tgt + 1.8)) * 1.4 : 0;
     const stockRatio = t.stock / maxStk;
-    let stockBonus = stockRatio * 5.5;
-    if (t.mg === 8.0 && tgt >= 12.0) stockBonus += 1.8 * stockRatio;
+    let stockBonus = stockRatio * 2.4;
+    if (t.mg === 8.0 && tgt >= 12.0) stockBonus += 0.9 * stockRatio;
     let tierPen = 0;
-    if (t.mg === 4.0 && tgt > 11.0) tierPen += 2.8;
-    if (t.mg === 1.5 && tgt > 8.5) tierPen += 3.5;
-    const score = mgDiff + overPen + tierPen - stockBonus;
+    if (t.mg === 4.0 && tgt > 11.0) tierPen += 1.4;
+    if (t.mg === 1.5 && tgt > 8.5) tierPen += 4.5;
+    const score = peakErr + overPen + tierPen - stockBonus;
     if (score < bestScore) { bestScore = score; best = t; }
   }
   return best.mg;
