@@ -10,8 +10,9 @@
   * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
   body { margin:0; padding:10px; background:var(--bg); color:var(--ink); }
   .card { background:var(--card); border-radius:12px; padding:10px 12px; margin-bottom:9px; border:1px solid var(--border); }
-  .top-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; font-size:12px; font-weight:700; }
+  .top-row { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; font-size:11.5px; font-weight:700; flex-wrap:wrap; }
   #pkNextTag { color:#6ee7b7; font-family:ui-monospace,Consolas,monospace; }
+  #pkSmokeTag { color:#93c5fd; font-family:ui-monospace,Consolas,monospace; }
   #pkSyncTag { background:#1e1b4b; color:#c4b5fd; padding:3px 9px; border-radius:999px; font-size:11px; cursor:pointer; }
   .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
   .metric-box { background:#0f172a; border:1px solid #1e293b; border-radius:9px; padding:8px 10px; }
@@ -38,13 +39,14 @@
 <div class="card">
   <div class="top-row">
     <span id="pkNextTag">PLACE · --:--</span>
+    <span id="pkSmokeTag">Free: 0d 0h</span>
     <span id="pkSyncTag" title="Tap to set GitHub PAT">Connecting...</span>
   </div>
   <div class="metric-grid">
     <div class="metric-box">
       <div class="metric-lbl">NICOTINE</div>
       <div id="pkNicVal" class="metric-val">-- / -- ng/mL</div>
-      <div id="pkNicSub" class="metric-sub">Pouch --% · 8mg:40 6mg:30 4mg:15</div>
+      <div id="pkNicSub" class="metric-sub">Pouch --% · 8:40 6:30 4:15</div>
     </div>
     <div class="metric-box">
       <div class="metric-lbl">CAFFEINE</div>
@@ -72,6 +74,7 @@
     <button id="btnRecBaly" class="b-green" onclick="logRecCaf('Baly')">Baly (150mL)</button>
     <button id="btnRecCof" class="b-amber" onclick="logRecCaf('Coffee')">Coffee (100mL)</button>
     <button class="b-blue" onclick="pullCloud(true)">Sync</button>
+    <button id="btnClosePc" class="b-red" onclick="closeDesktopApp()">Close PC</button>
   </div>
   <div class="row">
     <select id="selIntakeType" onchange="onIntakeTypeChange()">
@@ -96,7 +99,7 @@
 
 <div class="card" style="padding:8px;"><canvas id="pkChart" width="720" height="320"></canvas></div>
 <div class="card">
-  <div class="log-hdr"><span>SESSION LOG</span><span id="logSummary">Used: 0 | Stock: 93</span></div>
+  <div class="log-hdr"><span>SESSION LOG</span><span id="logSummary">Used: 0 | Stock: 90</span></div>
   <div id="logBox" class="log"></div>
 </div>
 
@@ -106,10 +109,10 @@ const CLOUD = {
   token: (localStorage.getItem('pk_gh_token') || '').trim(),
   ntfy: 'Trick-PKCF-1928'
 };
-let cfg = { CaffeineTargetMg:360, CaffeineTaperMgPerHour:12, CaffeineTaperFloorMg:330, NicotineTargetNgMl:14, NicotineFloorNgMl:8, PouchMg:8.0, Stock1_5Mg:8, Stock4Mg:15, Stock6Mg:30, Stock8Mg:40, StockLeft:93, DwellMinutes:40, BreakMinutes:30, BalyMgPer100Ml:24, CoffeeMgPer100Ml:60, PillDefaultFraction:0.5, PillStep:0.5 };
-let taperStartTarget = 360, taperStartTime = Date.now(), schedIds = [], lastNtfySig = localStorage.getItem('pk_last_ntfy_sig') || '';
-let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_POUCH', NextActionTimeIso:new Date(Date.now()+40*60000).toISOString(), Events:[] };
-let currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, lCap = 4.64;
+let cfg = { CaffeineTargetMg:370, CaffeineTaperMgPerHour:10, CaffeineTaperFloorMg:350, NicotineTargetNgMl:14, NicotineBaseTargetNgMl:14, NicotineTaperHoldDays:4, NicotineTaperStepNgMl:1, NicotineTaperStepDays:3, NicotineTaperFloorNgMl:6, BupropionStartIso:'', SmokeFreeSinceIso:'', NicotineFloorNgMl:8, PouchMg:8.0, Stock1_5Mg:6, Stock4Mg:15, Stock6Mg:30, Stock8Mg:39, StockLeft:90, DwellMinutes:40, BreakMinutes:30, BalyMgPer100Ml:24, CoffeeMgPer100Ml:60, PillDefaultFraction:0.5, PillStep:0.5 };
+let taperStartTarget = 370, taperStartTime = Date.now(), schedIds = [], lastNtfySig = localStorage.getItem('pk_last_ntfy_sig') || '';
+let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), CafTaperAnchorIso:new Date().toISOString(), CafTaperAnchorTarget:370, DesktopOpen:false, RemoteCloseDesktop:false, InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_POUCH', NextActionTimeIso:new Date(Date.now()+40*60000).toISOString(), Events:[] };
+let currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, lCap = 3.68;
 
 function setSyncText(t) { const el = document.getElementById('pkSyncTag'); if (el) el.textContent = t; }
 function setMsg(t) { const el = document.getElementById('pkCleanMsg'); if (el) el.textContent = t; }
@@ -125,21 +128,43 @@ document.getElementById('pkSyncTag').onclick = function() {
   }
 };
 
+function getEffectiveNicTarget(dtMs = Date.now()) {
+  const base = Number(cfg.NicotineBaseTargetNgMl || cfg.NicotineTargetNgMl || 14);
+  const startMs = cfg.SmokeFreeSinceIso ? new Date(cfg.SmokeFreeSinceIso).getTime() : new Date(ses.SessionStartIso).getTime();
+  const daysFree = Math.max(0, (dtMs - startMs) / 86400000);
+  const bupActive = cfg.BupropionStartIso ? (dtMs >= new Date(cfg.BupropionStartIso).getTime()) : false;
+  const hold = bupActive ? 3 : Number(cfg.NicotineTaperHoldDays || 4);
+  const stepDays = Math.max(1, Number(cfg.NicotineTaperStepDays || 3));
+  const stepNg = bupActive ? 1.5 : Number(cfg.NicotineTaperStepNgMl || 1);
+  const floor = bupActive ? 4.5 : Number(cfg.NicotineTaperFloorNgMl || 6);
+  if (daysFree <= hold) return Math.round(base * 10) / 10;
+  const steps = Math.floor((daysFree - hold) / stepDays) + 1;
+  return Math.round(Math.max(floor, base - steps * stepNg) * 10) / 10;
+}
+
+function getSmokeFreeStr(dtMs = Date.now()) {
+  const startMs = cfg.SmokeFreeSinceIso ? new Date(cfg.SmokeFreeSinceIso).getTime() : new Date(ses.SessionStartIso).getTime();
+  const mins = Math.max(0, Math.floor((dtMs - startMs) / 60000));
+  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60);
+  return d + 'd ' + h + 'h';
+}
+
 function getRecommendedMg() {
   const sel = document.getElementById('selPouchMg');
   if (sel && sel.value !== 'Auto') return parseFloat(sel.value);
+  const outOfHome = (ses.DesktopOpen === false);
   const tiers = [
     { mg:8.0, stock:Number(cfg.Stock8Mg || 0) },
     { mg:6.0, stock:Number(cfg.Stock6Mg || 0) },
-    { mg:4.0, stock:Number(cfg.Stock4Mg || 0) },
-    { mg:1.5, stock:Number(cfg.Stock1_5Mg || 0) }
+    { mg:4.0, stock:Number(cfg.Stock4Mg || 0) }
   ];
+  if (!outOfHome) tiers.push({ mg:1.5, stock:Number(cfg.Stock1_5Mg || 0) });
   const avail = tiers.filter(t => t.stock > 0);
   if (!avail.length) return Number(cfg.PouchMg || 8.0);
   const maxStk = Math.max(...avail.map(t => t.stock));
-  const tgt = Number(cfg.NicotineTargetNgMl || 14);
+  const tgt = getEffectiveNicTarget();
+  const idealMg = Math.max(outOfHome ? 4.0 : 1.5, (tgt - (currNg * 0.79)) / 1.55);
   let best = avail[0], bestScore = Infinity;
-  const idealMg = Math.max(1.5, (tgt - (currNg * 0.79)) / 1.55);
   for (const t of avail) {
     const mgDiff = Math.abs(idealMg - t.mg);
     const overPen = t.mg > (idealMg + 2.2) ? (t.mg - (idealMg + 2.2)) * 1.6 : 0;
@@ -223,10 +248,15 @@ async function pullCloud(force) {
     if (d.ses) {
       if (d.ses.NextActionIso && !d.ses.NextActionTimeIso) d.ses.NextActionTimeIso = d.ses.NextActionIso;
       if (force || new Date(d.ses.UpdatedAtIso) > new Date(ses.UpdatedAtIso)) {
-        if (d.cfg) { const keepDwell = 40; cfg = Object.assign(cfg, d.cfg); cfg.DwellMinutes = keepDwell; }
-        const byKey = new Map(); [...(ses.Events||[]), ...((d.ses && d.ses.Events)||[])].forEach(ev => { const k = ev.Type + "|" + Number(ev.Mg) + "|" + String(ev.TimeIso||"").slice(0,16); if (!byKey.has(k)) byKey.set(k, ev); }); ses = Object.assign(ses, d.ses, { Events: [...byKey.values()].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)) });
-        taperStartTarget = cfg.CaffeineTargetMg;
-        taperStartTime = ses.SessionStartIso ? new Date(ses.SessionStartIso).getTime() : Date.now();
+        if (d.cfg) { cfg = Object.assign(cfg, d.cfg); cfg.DwellMinutes = 40; }
+        const byKey = new Map();
+        [...(ses.Events||[]), ...((d.ses && d.ses.Events)||[])].forEach(ev => {
+          const k = ev.Type + '|' + Number(ev.Mg) + '|' + String(ev.TimeIso||'').slice(0,16);
+          if (!byKey.has(k)) byKey.set(k, ev);
+        });
+        ses = Object.assign(ses, d.ses, { Events: [...byKey.values()].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)) });
+        taperStartTarget = Number(ses.CafTaperAnchorTarget || cfg.CaffeineTargetMg || 370);
+        taperStartTime = ses.CafTaperAnchorIso ? new Date(ses.CafTaperAnchorIso).getTime() : Date.now();
         setSyncText((cleanTok ? 'Synced ' : 'ReadOnly ') + new Date().toTimeString().slice(0,5));
         syncUI(); drawChart();
       }
@@ -257,10 +287,18 @@ async function pushCloud() {
   } catch(e) { setSyncText('Save Error'); }
 }
 
+function closeDesktopApp() {
+  ses.RemoteCloseDesktop = true;
+  setMsg('Sent close command to PC app (closes on next sync)');
+  pushCloud();
+}
+
 function syncUI() {
   const eb = document.getElementById('btnEarlyBrk');
   eb.textContent = ses.EarlyBreak ? 'Break Queued' : 'Break After Dwell';
   eb.disabled = !!ses.EarlyBreak || ses.NextActionType !== 'REMOVE_POUCH';
+  const pcBtn = document.getElementById('btnClosePc');
+  if (pcBtn) { pcBtn.disabled = (ses.DesktopOpen === false); pcBtn.textContent = (ses.DesktopOpen === false) ? 'PC Closed' : 'Close PC'; }
   document.getElementById('logSummary').textContent = 'Used: ' + ses.PouchCount + ' | 8:' + (cfg.Stock8Mg||0) + ' 6:' + (cfg.Stock6Mg||0) + ' 4:' + (cfg.Stock4Mg||0) + ' 1.5:' + (cfg.Stock1_5Mg||0);
   const box = document.getElementById('logBox');
   box.textContent = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)).map(ev =>
@@ -274,24 +312,25 @@ function computeSeries() {
   const mins = Math.max(15, Math.ceil((end - start)/60000));
   const evs = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso));
   let idx = 0, nicMass = ses.InitNicMass || 0, cafGut = 0, cafBody = ses.InitCafMass || 0;
-  let lr = 0, rr = 0, lRate = 0.055, rRate = 0.055;
-  let lc = Math.max(0.1, (cfg.PouchMg || 8.0) * 0.38), snapSet = false;
-  let peakN = Math.max((nicMass*1000)/180, cfg.NicotineTargetNgMl), peakC = Math.max(cafBody, cfg.CaffeineTargetMg);
+  let lr = 0, rr = 0, lRate = 0.036, rRate = 0.036;
+  let lc = Math.max(0.1, (cfg.PouchMg || 8.0) * 0.46), snapSet = false;
+  const nicTgt = getEffectiveNicTarget();
+  let peakN = Math.max((nicMass*1000)/180, nicTgt), peakC = Math.max(cafBody, cfg.CaffeineTargetMg);
   const nextT = new Date(ses.NextActionTimeIso), pts = [];
   for (let m = 0; m <= mins; m++) {
     const cur = new Date(start.getTime() + m*60000);
     while (idx < evs.length && new Date(evs[idx].TimeIso) <= cur) {
-      const e = evs[idx], bio = e.Mg * 0.38;
-      if (e.Type === 'SINGULAR_IN' || e.Type === 'SINGLE_LEFT_IN') { lr = bio; lRate = 0.055; lc = bio; rr = 0; }
-      else if (e.Type === 'LEFT_IN') { lr = bio; lRate = 0.055; lc = bio; }
-      else if (e.Type === 'RIGHT_IN' || e.Type === 'SINGLE_RIGHT_IN') { rr = bio; rRate = 0.055; }
+      const e = evs[idx], bio = e.Mg * 0.46;
+      if (e.Type === 'SINGULAR_IN' || e.Type === 'SINGLE_LEFT_IN') { lr = bio; lRate = 0.036; lc = bio; rr = 0; }
+      else if (e.Type === 'LEFT_IN') { lr = bio; lRate = 0.036; lc = bio; }
+      else if (e.Type === 'RIGHT_IN' || e.Type === 'SINGLE_RIGHT_IN') { rr = bio; rRate = 0.036; }
       else if (e.Type === 'LEFT_OUT') lr = 0; else if (e.Type === 'RIGHT_OUT') rr = 0; else if (e.Type === 'BOTH_OUT') { lr = 0; rr = 0; }
       else if (e.Type === 'CAFFEINE') cafGut += e.Mg;
       idx++;
     }
     if (cur > now && ['PLACE_POUCH','PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType) && Math.abs(cur - nextT) < 36000) {
-      const fBio = getRecommendedMg() * 0.38;
-      lr = fBio; rr = 0; lRate = 0.055;
+      const fBio = getRecommendedMg() * 0.46;
+      lr = fBio; rr = 0; lRate = 0.036;
     }
     let absN = 0;
     if (lr > 0) { const d = lr*lRate; lr -= d; absN += d; }
@@ -318,10 +357,10 @@ function advanceStep() {
   } else {
     const mg = getRecommendedMg();
     ses.PouchCount++; usePouchTier(mg);
-    ses.Events.push({ TimeIso: now, Type:'SINGLE_LEFT_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Pouch #' + ses.PouchCount + ': ' + mg + ' mg (' + (cfg.DwellMinutes||40) + 'm)' });
+    ses.Events.push({ TimeIso: now, Type:'SINGLE_LEFT_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Pouch #' + ses.PouchCount + ': ' + mg + ' mg (40m)' });
     ses.NextActionType = 'REMOVE_POUCH';
-    ses.NextActionTimeIso = new Date(Date.now() + (cfg.DwellMinutes || 40)*60000).toISOString();
-    setMsg('Placed ' + mg + ' mg pouch · Remove in ' + (cfg.DwellMinutes||40) + 'm');
+    ses.NextActionTimeIso = new Date(Date.now() + 40*60000).toISOString();
+    setMsg('Placed ' + mg + ' mg pouch · Remove in 40m');
   }
   pushCloud();
 }
@@ -331,9 +370,9 @@ function swapPouchNow() {
   const mg = getRecommendedMg();
   ses.Events.push({ TimeIso: now, Type:'BOTH_OUT', Mg:cfg.PouchMg, Pouch:ses.PouchCount, Note:'Swapped out pouch' });
   ses.PouchCount++; usePouchTier(mg);
-  ses.Events.push({ TimeIso: now, Type:'SINGLE_LEFT_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Swapped -> ' + mg + ' mg (' + (cfg.DwellMinutes||40) + 'm)' });
-  ses.EarlyBreak = false; ses.NextActionType = 'REMOVE_POUCH'; ses.NextActionTimeIso = new Date(Date.now() + (cfg.DwellMinutes || 40)*60000).toISOString();
-  setMsg('Swapped -> ' + mg + ' mg (' + (cfg.DwellMinutes||40) + 'm)');
+  ses.Events.push({ TimeIso: now, Type:'SINGLE_LEFT_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Swapped -> ' + mg + ' mg (40m)' });
+  ses.EarlyBreak = false; ses.NextActionType = 'REMOVE_POUCH'; ses.NextActionTimeIso = new Date(Date.now() + 40*60000).toISOString();
+  setMsg('Swapped -> ' + mg + ' mg (40m)');
   pushCloud();
 }
 
@@ -385,13 +424,7 @@ function logRecCaf(kind) {
   pushCloud();
 }
 
-function triggerBreakAfterDwell() {
-  if (ses.EarlyBreak || ses.NextActionType !== 'REMOVE_POUCH') return;
-  ses.EarlyBreak = true; ses.SavedNextType = ses.NextActionType;
-  setMsg('Break queued after 40m dwell');
-  pushCloud();
-}
-
+function triggerBreakAfterDwell() { if (!ses.EarlyBreak && ses.NextActionType === 'REMOVE_POUCH') { ses.EarlyBreak = true; ses.SavedNextType = ses.NextActionType; setMsg('Break queued after 40m dwell'); pushCloud(); } }
 function endBreakEarly() { if (['PLACE_POUCH','PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType)) { ses.NextActionTimeIso = new Date(Date.now() + 1000).toISOString(); advanceStep(); } }
 function extendBreak() { if (['PLACE_POUCH','PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType)) { ses.NextActionTimeIso = new Date(new Date(ses.NextActionTimeIso).getTime() + 10*60000).toISOString(); setMsg('Extended break +10m'); pushCloud(); } }
 function undoLast() {
@@ -407,8 +440,8 @@ function drawChart() {
   if (pts.length < 2) return;
   const w = cv.width, h = cv.height, pL = 46, pR = 52, pT = 22, pB = 26, pw = w-pL-pR, ph = h-pT-pB;
   g.clearRect(0,0,w,h);
-  const nowTgt = getEffCafTarget(new Date()), endTgt = getEffCafTarget(pts[pts.length-1].time);
-  const maxN = Math.max(28, Math.ceil((Math.max(peakN, cfg.NicotineTargetNgMl)*1.15)/7)*7);
+  const nicTgt = getEffectiveNicTarget(), nowTgt = getEffCafTarget(new Date()), endTgt = getEffCafTarget(pts[pts.length-1].time);
+  const maxN = Math.max(28, Math.ceil((Math.max(peakN, nicTgt)*1.15)/7)*7);
   const maxC = Math.max(500, Math.ceil((Math.max(peakC, nowTgt)*1.12)/100)*100);
   g.font = '12px monospace';
   for (let k = 0; k <= 4; k++) {
@@ -416,7 +449,7 @@ function drawChart() {
     g.fillStyle = '#22d3ee'; g.fillText(Math.round(maxN*k/4)+'ng', 4, y+4);
     g.fillStyle = '#fbbf24'; g.fillText(Math.round(maxC*k/4)+'mg', w-pR+6, y+4);
   }
-  const yNicT = pT + ph*(1 - Math.min(maxN, cfg.NicotineTargetNgMl)/maxN);
+  const yNicT = pT + ph*(1 - Math.min(maxN, nicTgt)/maxN);
   g.setLineDash([4,4]); g.strokeStyle = '#38bdf8'; g.beginPath(); g.moveTo(pL, yNicT); g.lineTo(w-pR, yNicT); g.stroke();
   const yNowC = pT + ph*(1 - Math.min(maxC, nowTgt)/maxC), yEndC = pT + ph*(1 - Math.min(maxC, endTgt)/maxC);
   const splitX = pL + Math.min(1, Math.max(0, (Date.now() - pts[0].time)/(pts[pts.length-1].time - pts[0].time)))*pw;
@@ -438,7 +471,7 @@ function drawChart() {
 function refreshTicker() {
   const now = new Date(); computeSeries();
   const pPct = Math.max(0, Math.round((lRem/Math.max(0.01,lCap))*100));
-  const tot = currCaf + currCafGut, tgtC = getEffCafTarget(now), balyRate = (cfg.BalyMgPer100Ml || 24) / 100, cofRate = (cfg.CoffeeMgPer100Ml || 60) / 100, def = getCompDeficit();
+  const tot = currCaf + currCafGut, tgtC = getEffCafTarget(now), nicTgt = getEffectiveNicTarget(now.getTime()), balyRate = (cfg.BalyMgPer100Ml || 24) / 100, cofRate = (cfg.CoffeeMgPer100Ml || 60) / 100, def = getCompDeficit();
   if (def >= 6) {
     const mlB = Math.max(50, Math.round((def / balyRate) / 50) * 50);
     const mlC = Math.max(25, Math.round((def / cofRate) / 25) * 25);
@@ -464,8 +497,9 @@ function refreshTicker() {
   if (remMs <= 0) { advanceStep(); return; }
   const mm = String(Math.floor(remMs/60000)).padStart(2,'0'), ss = String(Math.floor((remMs%60000)/1000)).padStart(2,'0');
   document.getElementById('pkNextTag').textContent = (isRem ? 'REMOVE IN · ' : 'READY / BREAK · ') + mm + ':' + ss;
-  document.getElementById('pkNicVal').textContent = currNg.toFixed(1) + ' / ' + cfg.NicotineTargetNgMl + ' ng/mL';
-  document.getElementById('pkNicSub').textContent = 'Pouch ' + pPct + '% · 8:' + (cfg.Stock8Mg||0) + ' 6:' + (cfg.Stock6Mg||0) + ' 4:' + (cfg.Stock4Mg||0) + ' 1.5:' + (cfg.Stock1_5Mg||0);
+  document.getElementById('pkSmokeTag').textContent = 'Free: ' + getSmokeFreeStr(now.getTime());
+  document.getElementById('pkNicVal').textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL';
+  document.getElementById('pkNicSub').textContent = (ses.DesktopOpen === false ? 'Out · ' : 'Pouch ' + pPct + '% · ') + '8:' + (cfg.Stock8Mg||0) + ' 6:' + (cfg.Stock6Mg||0) + ' 4:' + (cfg.Stock4Mg||0);
   document.getElementById('pkCafVal').textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
   document.getElementById('pkCafSub').textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut';
 }
