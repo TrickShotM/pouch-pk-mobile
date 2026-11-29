@@ -371,14 +371,14 @@ function computeSeries() {
     const cur = new Date(start.getTime() + m*60000);
     while (idx < evs.length && new Date(evs[idx].TimeIso) <= cur) {
       const e = evs[idx], bio = e.Mg * 0.46;
-      if (e.Type === 'SINGULAR_IN' || e.Type === 'SINGLE_LEFT_IN') { lr = bio; lRate = 0.036; lc = bio; rr = 0; }
+      if (e.Type === 'POUCH_IN' || e.Type === 'SINGULAR_IN' || e.Type === 'SINGLE_LEFT_IN') { lr = bio; lRate = 0.036; lc = bio; rr = 0; }
       else if (e.Type === 'LEFT_IN') { lr = bio; lRate = 0.036; lc = bio; }
       else if (e.Type === 'RIGHT_IN' || e.Type === 'SINGLE_RIGHT_IN') { rr = bio; rRate = 0.036; }
-      else if (e.Type === 'LEFT_OUT') lr = 0; else if (e.Type === 'RIGHT_OUT') rr = 0; else if (e.Type === 'BOTH_OUT') { lr = 0; rr = 0; }
+      else if (e.Type === 'LEFT_OUT') lr = 0; else if (e.Type === 'RIGHT_OUT') rr = 0; else if (e.Type === 'POUCH_OUT' || e.Type === 'BOTH_OUT') { lr = 0; rr = 0; }
       else if (e.Type === 'CAFFEINE') cafGut += e.Mg;
       idx++;
     }
-    if (cur > now && ['PLACE_POUCH','PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType) && Math.abs(cur - nextT) < 36000) {
+    if (cur > now && (ses.NextActionType === 'PLACE_POUCH') && Math.abs(cur - nextT) < 36000) {
       const fBio = getRecommendedMg() * 0.46;
       lr = fBio; rr = 0; lRate = 0.036;
     }
@@ -400,14 +400,14 @@ function advanceStep() {
   if (['PLACE_RIGHT','SWAP_LEFT','SWAP_RIGHT','SINGLE_RIGHT','SCHED_BREAK'].includes(ses.NextActionType)) ses.NextActionType = 'REMOVE_POUCH';
   if (ses.NextActionType === 'REMOVE_POUCH') {
     ses.EarlyBreak = false;
-    ses.Events.push({ TimeIso: now, Type:'BOTH_OUT', Mg:cfg.PouchMg, Pouch:ses.PouchCount, Note:'Removed pouch (' + cfg.BreakMinutes + 'm break)' });
+    ses.Events.push({ TimeIso: now, Type:'POUCH_OUT', Mg:cfg.PouchMg, Pouch:ses.PouchCount, Note:'Removed pouch (' + cfg.BreakMinutes + 'm break)' });
     ses.NextActionType = 'PLACE_POUCH';
     ses.NextActionTimeIso = new Date(Date.now() + (cfg.BreakMinutes || 30)*60000).toISOString();
     setMsg('Removed pouch · Break started');
   } else {
     const mg = getRecommendedMg();
     ses.PouchCount++; usePouchTier(mg);
-    ses.Events.push({ TimeIso: now, Type:'SINGLE_LEFT_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Pouch #' + ses.PouchCount + ': ' + mg + ' mg (40m)' });
+    ses.Events.push({ TimeIso: now, Type:'POUCH_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Pouch #' + ses.PouchCount + ': ' + mg + ' mg (40m)' });
     ses.NextActionType = 'REMOVE_POUCH';
     ses.NextActionTimeIso = new Date(Date.now() + 40*60000).toISOString();
     setMsg('Placed ' + mg + ' mg pouch · Remove in 40m');
@@ -418,9 +418,9 @@ function advanceStep() {
 function swapPouchNow() {
   const now = new Date().toISOString();
   const mg = getRecommendedMg();
-  ses.Events.push({ TimeIso: now, Type:'BOTH_OUT', Mg:cfg.PouchMg, Pouch:ses.PouchCount, Note:'Swapped out pouch' });
+  ses.Events.push({ TimeIso: now, Type:'POUCH_OUT', Mg:cfg.PouchMg, Pouch:ses.PouchCount, Note:'Swapped out pouch' });
   ses.PouchCount++; usePouchTier(mg);
-  ses.Events.push({ TimeIso: now, Type:'SINGLE_LEFT_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Swapped -> ' + mg + ' mg (40m)' });
+  ses.Events.push({ TimeIso: now, Type:'POUCH_IN', Mg:mg, Pouch:ses.PouchCount, Note:'Swapped -> ' + mg + ' mg (40m)' });
   ses.EarlyBreak = false; ses.NextActionType = 'REMOVE_POUCH'; ses.NextActionTimeIso = new Date(Date.now() + 40*60000).toISOString();
   setMsg('Swapped -> ' + mg + ' mg (40m)');
   pushCloud();
@@ -428,7 +428,7 @@ function swapPouchNow() {
 
 function removePouchNow() {
   const now = new Date().toISOString();
-  ses.Events.push({ TimeIso: now, Type:'BOTH_OUT', Mg:cfg.PouchMg, Pouch:ses.PouchCount, Note:'Removed pouch manually' });
+  ses.Events.push({ TimeIso: now, Type:'POUCH_OUT', Mg:cfg.PouchMg, Pouch:ses.PouchCount, Note:'Removed pouch manually' });
   ses.EarlyBreak = false; ses.NextActionType = 'PLACE_POUCH';
   ses.NextActionTimeIso = new Date(Date.now() + (cfg.BreakMinutes || 30)*60000).toISOString();
   setMsg('Removed pouch · Break started');
@@ -475,12 +475,12 @@ function logRecCaf(kind) {
 }
 
 function triggerBreakAfterDwell() { if (!ses.EarlyBreak && ses.NextActionType === 'REMOVE_POUCH') { ses.EarlyBreak = true; ses.SavedNextType = ses.NextActionType; setMsg('Break queued after 40m dwell'); pushCloud(); } }
-function endBreakEarly() { if (['PLACE_POUCH','PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType)) { ses.NextActionTimeIso = new Date(Date.now() + 1000).toISOString(); advanceStep(); } }
-function extendBreak() { if (['PLACE_POUCH','PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType)) { ses.NextActionTimeIso = new Date(new Date(ses.NextActionTimeIso).getTime() + 10*60000).toISOString(); setMsg('Extended break +10m'); pushCloud(); } }
+function endBreakEarly() { if ((ses.NextActionType === 'PLACE_POUCH')) { ses.NextActionTimeIso = new Date(Date.now() + 1000).toISOString(); advanceStep(); } }
+function extendBreak() { if ((ses.NextActionType === 'PLACE_POUCH')) { ses.NextActionTimeIso = new Date(new Date(ses.NextActionTimeIso).getTime() + 10*60000).toISOString(); setMsg('Extended break +10m'); pushCloud(); } }
 function undoLast() {
   if (!ses.Events.length) return;
   const ev = ses.Events.pop();
-  if (['LEFT_IN','RIGHT_IN','SINGLE_LEFT_IN','SINGLE_RIGHT_IN','SINGULAR_IN','CHEW_DUMP'].includes(ev.Type)) { if (ses.PouchCount > 0) ses.PouchCount--; restorePouchTier(Number(ev.Mg || 0)); }
+  if (['POUCH_IN','LEFT_IN','RIGHT_IN','SINGLE_LEFT_IN','SINGLE_RIGHT_IN','SINGULAR_IN','CHEW_DUMP'].includes(ev.Type)) { if (ses.PouchCount > 0) ses.PouchCount--; restorePouchTier(Number(ev.Mg || 0)); }
   setMsg('Undid: ' + ev.Note);
   pushCloud();
 }
@@ -559,14 +559,14 @@ function drawChart() {
     const ex = pL + (((evMs - t0) / 60000) / spanM) * pw;
     let near = pts[0], bestD = Infinity;
     for (const p of pts) { const d = Math.abs(p.time.getTime() - evMs); if (d < bestD) { bestD = d; near = p; } }
-    if (['SINGLE_LEFT_IN','LEFT_IN','RIGHT_IN','SINGLE_RIGHT_IN','SINGULAR_IN','CHEW_DUMP'].includes(ev.Type)) {
+    if (['POUCH_IN','SINGLE_LEFT_IN','LEFT_IN','RIGHT_IN','SINGLE_RIGHT_IN','SINGULAR_IN','CHEW_DUMP'].includes(ev.Type)) {
       const ey = pT + ph * (1 - Math.min(maxN, near.ng) / maxN);
       g.fillStyle = '#22d3ee'; g.beginPath(); g.arc(ex, ey, 4.5, 0, Math.PI*2); g.fill();
       g.strokeStyle = '#0f172a'; g.lineWidth = 1.5; g.stroke();
       const ly = (ex - lastNicX < 44) ? Math.min(h - pB - 6, ey + 15) : Math.max(pT + 12, ey - 8);
       g.fillStyle = '#67e8f9'; g.fillText('+' + ev.Mg + 'mg', Math.max(pL, Math.min(w - pR - 42, ex - 16)), ly);
       lastNicX = ex;
-    } else if (['BOTH_OUT','LEFT_OUT','RIGHT_OUT'].includes(ev.Type)) {
+    } else if (['POUCH_OUT','BOTH_OUT','LEFT_OUT','RIGHT_OUT'].includes(ev.Type)) {
       const ey = pT + ph * (1 - Math.min(maxN, near.ng) / maxN);
       g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(ex, ey, 3.8, 0, Math.PI*2); g.fill();
       g.strokeStyle = '#0f172a'; g.lineWidth = 1.5; g.stroke();
@@ -599,7 +599,7 @@ function refreshTicker() {
     document.getElementById('btnRecBaly').textContent = 'Baly (150mL)';
     document.getElementById('btnRecCof').textContent = 'Coffee (100mL)';
   }
-  const onBrk = ['PLACE_POUCH','PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType);
+  const onBrk = (ses.NextActionType === 'PLACE_POUCH');
   const isRem = !onBrk;
   const rec = getRecommendedMg();
   document.getElementById('btnDoStep').textContent = isRem ? ('Remove (' + (cfg.PouchMg||rec) + 'mg)') : ('Use ' + rec + ' mg Pouch');
