@@ -14,6 +14,12 @@
   #pkNextTag { color:#6ee7b7; font-family:ui-monospace,Consolas,monospace; }
   #pkSmokeTag { color:#93c5fd; font-family:ui-monospace,Consolas,monospace; }
   #pkSyncTag { background:#1e1b4b; color:#c4b5fd; padding:3px 9px; border-radius:999px; font-size:11px; cursor:pointer; }
+  .sf-hero { background:linear-gradient(135deg,#064e3b 0%,#0f172a 75%); border:1px solid #10b981; border-radius:12px; padding:12px 14px; margin-bottom:9px; box-shadow:0 0 18px rgba(16,185,129,0.16); }
+  .sf-top { display:flex; justify-content:space-between; align-items:center; font-size:10.5px; font-weight:800; letter-spacing:.08em; color:#6ee7b7; }
+  .sf-main { font-size:24px; font-weight:900; color:#ecfdf5; font-family:ui-monospace,Consolas,monospace; margin:4px 0 6px; letter-spacing:.02em; }
+  .sf-bar-bg { width:100%; height:6px; background:#022c22; border-radius:999px; overflow:hidden; margin-bottom:5px; }
+  .sf-bar-fill { height:100%; background:linear-gradient(90deg,#10b981,#34d399); width:0%; transition:width .4s ease; }
+  .sf-sub { display:flex; justify-content:space-between; font-size:11px; color:#a7f3d0; font-weight:600; }
   .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
   .metric-box { background:#0f172a; border:1px solid #1e293b; border-radius:9px; padding:8px 10px; }
   .metric-lbl { font-size:10px; color:#94a3b8; letter-spacing:.05em; font-weight:700; }
@@ -36,10 +42,15 @@
 </style>
 </head>
 <body>
+<div class="sf-hero">
+  <div class="sf-top"><span>SMOKE-FREE STREAK</span><span id="sfMilestone">NEXT: 24H</span></div>
+  <div id="sfHeroVal" class="sf-main">0d 00h 00m 00s</div>
+  <div class="sf-bar-bg"><div id="sfBarFill" class="sf-bar-fill"></div></div>
+  <div class="sf-sub"><span id="sfSinceTxt">Since --</span><span id="sfTaperTxt">Target: 14.00 ng/mL</span></div>
+</div>
 <div class="card">
   <div class="top-row">
     <span id="pkNextTag">PLACE · --:--</span>
-    <span id="pkSmokeTag">Free: 0d 0h</span>
     <span id="pkSyncTag" title="Tap to set GitHub PAT">Connecting...</span>
   </div>
   <div class="metric-grid">
@@ -142,11 +153,27 @@ function getEffectiveNicTarget(dtMs = Date.now()) {
   return Math.round(Math.max(floor, base - (daysFree - hold) * slopePerDay) * 100) / 100;
 }
 
-function getSmokeFreeStr(dtMs = Date.now()) {
+function updateSmokeHero(dtMs = Date.now()) {
   const startMs = cfg.SmokeFreeSinceIso ? new Date(cfg.SmokeFreeSinceIso).getTime() : new Date(ses.SessionStartIso).getTime();
-  const mins = Math.max(0, Math.floor((dtMs - startMs) / 60000));
-  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60);
-  return d + 'd ' + h + 'h';
+  const secTot = Math.max(0, Math.floor((dtMs - startMs) / 1000));
+  const d = Math.floor(secTot / 86400), h = Math.floor((secTot % 86400) / 3600), m = Math.floor((secTot % 3600) / 60), s = secTot % 60;
+  const pad = n => String(n).padStart(2, '0');
+  const valEl = document.getElementById('sfHeroVal');
+  if (valEl) valEl.textContent = d + 'd ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+  const hrs = secTot / 3600;
+  const gates = [24, 72, 168, 336, 720, 1440, 2160, 4320, 8760];
+  let prev = 0, next = gates[gates.length - 1];
+  for (const g of gates) { if (hrs < g) { next = g; break; } prev = g; }
+  const pct = Math.min(100, Math.max(0, ((hrs - prev) / Math.max(1, next - prev)) * 100));
+  const lbl = next < 72 ? (next + 'H') : (Math.round(next / 24) + 'D');
+  const msEl = document.getElementById('sfMilestone');
+  if (msEl) msEl.textContent = 'NEXT: ' + lbl + ' (' + Math.round(pct) + '%)';
+  const barEl = document.getElementById('sfBarFill');
+  if (barEl) barEl.style.width = pct.toFixed(1) + '%';
+  const sinceEl = document.getElementById('sfSinceTxt');
+  if (sinceEl) sinceEl.textContent = 'Quit: ' + new Date(startMs).toLocaleDateString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  const tapEl = document.getElementById('sfTaperTxt');
+  if (tapEl) tapEl.textContent = 'Goal: ' + getEffectiveNicTarget(dtMs).toFixed(2) + ' ng/mL';
 }
 
 function getRecommendedMg() {
@@ -497,7 +524,7 @@ function refreshTicker() {
   if (remMs <= 0) { advanceStep(); return; }
   const mm = String(Math.floor(remMs/60000)).padStart(2,'0'), ss = String(Math.floor((remMs%60000)/1000)).padStart(2,'0');
   document.getElementById('pkNextTag').textContent = (isRem ? 'REMOVE IN · ' : 'READY / BREAK · ') + mm + ':' + ss;
-  document.getElementById('pkSmokeTag').textContent = 'Free: ' + getSmokeFreeStr(now.getTime());
+  updateSmokeHero(now.getTime());
   document.getElementById('pkNicVal').textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL';
   document.getElementById('pkNicSub').textContent = (ses.DesktopOpen === false ? 'Out · ' : 'Pouch ' + pPct + '% · ') + '8:' + (cfg.Stock8Mg||0) + ' 6:' + (cfg.Stock6Mg||0) + ' 4:' + (cfg.Stock4Mg||0);
   document.getElementById('pkCafVal').textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
