@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f172a">
 <title>Pouch & Caffeine PK</title>
 <style>
-  :root { --bg:#0b1120; --card:#111827; --ink:#f3f4f6; --border:#1f2937; }
+  :root { --bg:#0b1120; --card:#111827; --ink:#cbd5e1; --border:#1f2937; }
   * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
   body { margin:0; padding:10px; background:var(--bg); color:var(--ink); }
   .card { background:var(--card); border-radius:12px; padding:10px 12px; margin-bottom:9px; border:1px solid var(--border); }
@@ -18,7 +18,7 @@
   .sf-top { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:900; letter-spacing:.09em; color:#a7f3d0; }
   .sf-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin:10px 0 10px; }
   .sf-tile { background:rgba(2,44,34,0.82); border:1px solid rgba(52,211,153,0.45); border-radius:10px; padding:8px 4px 6px; text-align:center; }
-  .sf-num { font-size:36px; line-height:1; font-weight:900; color:#ffffff; font-family:ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums; text-shadow:0 2px 10px rgba(16,185,129,0.45); }
+  .sf-num { font-size:36px; line-height:1; font-weight:900; color:#cbd5e1; font-family:ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums; text-shadow:0 2px 10px rgba(16,185,129,0.45); }
   .sf-unit { font-size:10px; font-weight:800; letter-spacing:.1em; color:#6ee7b7; margin-top:4px; }
   .sf-bar-bg { width:100%; height:10px; background:#022c22; border-radius:999px; overflow:hidden; margin-bottom:7px; border:1px solid rgba(52,211,153,0.3); }
   .sf-bar-fill { height:100%; background:linear-gradient(90deg,#10b981,#6ee7b7); width:0%; transition:width .4s ease; }
@@ -26,14 +26,14 @@
   .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
   .metric-box { background:#0f172a; border:1px solid #1e293b; border-radius:9px; padding:8px 10px; }
   .metric-lbl { font-size:10px; color:#94a3b8; letter-spacing:.05em; font-weight:700; }
-  .metric-val { font-size:15px; font-weight:800; color:#f8fafc; margin-top:2px; font-family:ui-monospace,Consolas,monospace; }
+  .metric-val { font-size:15px; font-weight:800; color:#cbd5e1; margin-top:2px; font-family:ui-monospace,Consolas,monospace; }
   .metric-sub { font-size:11px; color:#cbd5e1; margin-top:2px; }
   .advisor { font-size:12.5px; font-weight:700; color:#fde047; margin-bottom:8px; }
   .row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
   button, select, input[type=number] { border-radius:8px; font-weight:700; font-size:13px; min-height:38px; }
-  button { border:none; padding:8px 10px; color:#fff; cursor:pointer; flex:1 1 auto; }
+  button { border:none; padding:8px 10px; color:#e2e8f0; cursor:pointer; flex:1 1 auto; }
   button:disabled { opacity:0.4; }
-  select, input[type=number] { background:#0f172a; color:#fff; border:1px solid #334155; padding:7px 8px; }
+  select, input[type=number] { background:#0f172a; color:#e2e8f0; border:1px solid #334155; padding:7px 8px; }
   select { flex:0 0 auto; }
   input[type=number] { width:70px; text-align:center; font-size:14px; }
   .b-green { background:#059669; } .b-bright { background:#16a34a; font-size:14px; } .b-amber { background:#b45309; } .b-blue { background:#2563eb; }
@@ -43,7 +43,7 @@
   .zoom-lbl { font-size:10.5px; font-weight:800; color:#94a3b8; letter-spacing:.06em; }
   .zoom-btns { display:flex; gap:4px; }
   .z-btn { min-height:24px; padding:2px 8px; font-size:11px; border-radius:6px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; flex:0 0 auto; }
-  .z-btn.active { background:#2563eb; color:#ffffff; border-color:#60a5fa; }
+  .z-btn.active { background:#2563eb; color:#cbd5e1; border-color:#60a5fa; }
   .log-hdr { display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#94a3b8; margin-bottom:6px; font-weight:700; }
   .log { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; max-height:150px; overflow-y:auto; white-space:pre-wrap; color:#d1d5db; line-height:1.4; }
   .msg { font-size:11px; color:#fcd34d; margin-top:6px; min-height:14px; }
@@ -349,7 +349,7 @@ function syncUI() {
   eb.disabled = !!ses.EarlyBreak || ses.NextActionType !== 'REMOVE_POUCH';
   const pcBtn = document.getElementById('btnClosePc');
   if (pcBtn) { pcBtn.disabled = (ses.DesktopOpen === false); pcBtn.textContent = (ses.DesktopOpen === false) ? 'PC Closed' : 'Close PC'; }
-  document.getElementById('logSummary').textContent = 'Used: ' + ses.PouchCount + ' | 8:' + (cfg.Stock8Mg||0) + ' 6:' + (cfg.Stock6Mg||0) + ' 4:' + (cfg.Stock4Mg||0) + ' 1.5:' + (cfg.Stock1_5Mg||0);
+  document.getElementById('logSummary').textContent = 'Used: ' + ses.PouchCount + ' pouches';
   const box = document.getElementById('logBox');
   box.textContent = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)).map(ev =>
     '[' + new Date(ev.TimeIso).toTimeString().slice(0,8) + '] ' + ev.Type + ' · ' + ev.Note
@@ -546,7 +546,44 @@ function drawChart() {
     g.strokeStyle = '#fbbf24'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x1,yc1); g.lineTo(x2,yc2); g.stroke();
     if (!pts[i].future) { nowX = x2; nowYn = yn2; nowYc = yc2; }
   }
-  g.setLineDash([]); g.lineWidth = 1.8; g.strokeStyle = '#ffffff'; g.beginPath(); g.moveTo(nowX, pT); g.lineTo(nowX, h-pB); g.stroke();
+  const nicFloorVal = Number(cfg.NicotineFloorNgMl || 8);
+  const cafFloorVal = Math.max(Number(cfg.CaffeineLongTermFloorMg || 200), getDailyCafBase(nowMs) - 20);
+  let nicFloorPt = null, cafFloorPt = null;
+  for (const p of pts) {
+    if (!p.future) continue;
+    if (!nicFloorPt && p.ng <= nicFloorVal) nicFloorPt = p;
+    if (!cafFloorPt && p.caf <= cafFloorVal) cafFloorPt = p;
+  }
+  const msList = [];
+  const nextAt = new Date(ses.NextActionTimeIso).getTime();
+  if (nextAt > t0 && nextAt < t1) {
+    const dN = new Date(nextAt);
+    const tStr = String(dN.getHours()).padStart(2,'0') + ':' + String(dN.getMinutes()).padStart(2,'0');
+    msList.push({ ms: nextAt, lbl: (ses.NextActionType === 'REMOVE_POUCH' ? 'Out ' : 'Next ') + tStr, col: '#34d399' });
+  }
+  if (nicFloorPt) {
+    const dF = nicFloorPt.time;
+    msList.push({ ms: dF.getTime(), lbl: 'NicMin ' + String(dF.getHours()).padStart(2,'0') + ':' + String(dF.getMinutes()).padStart(2,'0'), col: '#38bdf8' });
+  }
+  if (cafFloorPt) {
+    const dC = cafFloorPt.time;
+    msList.push({ ms: dC.getTime(), lbl: 'CafMin ' + String(dC.getHours()).padStart(2,'0') + ':' + String(dC.getMinutes()).padStart(2,'0'), col: '#fbbf24' });
+  }
+  msList.sort((a,b) => a.ms - b.ms);
+  let lastMsX = -999, msRow = 0;
+  g.font = 'bold 11px monospace';
+  for (const m of msList) {
+    const mx = pL + (((m.ms - t0) / 60000) / spanM) * pw;
+    g.setLineDash([4,4]); g.lineWidth = 1.4; g.strokeStyle = m.col;
+    g.beginPath(); g.moveTo(mx, pT); g.lineTo(mx, h - pB); g.stroke();
+    g.setLineDash([]);
+    msRow = (mx - lastMsX < 74) ? (msRow + 1) % 2 : 0;
+    const my = (h - pB) - 8 - (msRow * 14);
+    g.fillStyle = m.col;
+    g.fillText(m.lbl, Math.max(pL + 2, Math.min(w - pR - 68, mx - 24)), my);
+    lastMsX = mx;
+  }
+  g.setLineDash([]); g.lineWidth = 1.8; g.strokeStyle = '#cbd5e1'; g.beginPath(); g.moveTo(nowX, pT); g.lineTo(nowX, h-pB); g.stroke();
   g.fillStyle = '#ffffff'; g.fillText('NOW', Math.min(w - pR - 28, nowX + 4), pT + 13);
   g.fillStyle = '#22d3ee'; g.beginPath(); g.arc(nowX, nowYn, 4.5, 0, Math.PI*2); g.fill();
   g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(nowX, nowYc, 4.5, 0, Math.PI*2); g.fill();
@@ -604,7 +641,7 @@ function refreshTicker() {
   const rec = getRecommendedMg();
   document.getElementById('btnDoStep').textContent = isRem ? ('Remove (' + (cfg.PouchMg||rec) + 'mg)') : ('Use ' + rec + ' mg Pouch');
   document.getElementById('btnSwapNow').textContent = 'Swap -> ' + rec + 'mg';
-  document.getElementById('btnSwapNow').disabled = !isRem;
+  document.getElementById('btnSwapNow').disabled = !isRem; const remBtn = document.getElementById('btnRemPouch'); if (remBtn) remBtn.disabled = !isRem;
   document.getElementById('btnEndBrk').disabled = !onBrk;
   document.getElementById('btnExtBrk').disabled = !onBrk;
   document.getElementById('btnEarlyBrk').disabled = (ses.EarlyBreak || !isRem);
@@ -615,7 +652,7 @@ function refreshTicker() {
   document.getElementById('pkNextTag').textContent = (isRem ? 'REMOVE IN · ' : 'READY / BREAK · ') + mm + ':' + ss;
   updateSmokeHero(now.getTime());
   document.getElementById('pkNicVal').textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL';
-  document.getElementById('pkNicSub').textContent = (ses.DesktopOpen === false ? 'Out · ' : 'Pouch ' + pPct + '% · ') + '8:' + (cfg.Stock8Mg||0) + ' 6:' + (cfg.Stock6Mg||0) + ' 4:' + (cfg.Stock4Mg||0);
+  document.getElementById('pkNicSub').textContent = isRem ? ('Pouch ' + pPct + '% remaining') : (ses.DesktopOpen === false ? 'Out of home · Ready' : 'No pouch active');
   document.getElementById('pkCafVal').textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
   document.getElementById('pkCafSub').textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut';
 }
