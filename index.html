@@ -107,7 +107,7 @@ const CLOUD = {
   ntfy: 'Trick-PKCF-1928'
 };
 let cfg = { CaffeineTargetMg:360, CaffeineTaperMgPerHour:12, CaffeineTaperFloorMg:330, NicotineTargetNgMl:14, NicotineFloorNgMl:8, PouchMg:8.0, Stock1_5Mg:8, Stock4Mg:15, Stock6Mg:30, Stock8Mg:40, StockLeft:93, DwellMinutes:40, BreakMinutes:30, BalyMgPer100Ml:24, CoffeeMgPer100Ml:60, PillDefaultFraction:0.5, PillStep:0.5 };
-let taperStartTarget = 360, taperStartTime = Date.now(), schedIds = [];
+let taperStartTarget = 360, taperStartTime = Date.now(), schedIds = [], lastNtfySig = localStorage.getItem('pk_last_ntfy_sig') || '';
 let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_POUCH', NextActionTimeIso:new Date(Date.now()+40*60000).toISOString(), Events:[] };
 let currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, lCap = 4.64;
 
@@ -190,11 +190,15 @@ async function sendNtfy(title, body, atMs, prio='high', tags='alarm_clock') {
   } catch(e) { return null; }
 }
 
-async function rescheduleAlerts(pts) {
+async function rescheduleAlerts(pts, force = false) {
+  const rec = getRecommendedMg();
+  const sig = ses.NextActionType + '|' + String(ses.NextActionTimeIso || '').slice(0, 16) + '|' + rec;
+  if (!force && sig === lastNtfySig) return;
+  lastNtfySig = sig;
+  localStorage.setItem('pk_last_ntfy_sig', sig);
   for (const id of schedIds) { try { await fetch('https://ntfy.sh/' + CLOUD.ntfy + '/' + id, { method:'DELETE' }); } catch(e){} }
   schedIds = [];
   const nextMs = new Date(ses.NextActionTimeIso).getTime();
-  const rec = getRecommendedMg();
   const body = ses.NextActionType === 'REMOVE_POUCH' ? ('40m Dwell Done: Remove pouch (or swap for ' + rec + ' mg)') : ('Ready: Place ' + rec + ' mg pouch');
   const id1 = await sendNtfy('Pouch Timer Ready', body, nextMs, 'high', 'alarm_clock');
   if (id1) schedIds.push(id1);
