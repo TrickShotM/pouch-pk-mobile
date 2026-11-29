@@ -188,26 +188,33 @@ function updateSmokeHero(dtMs = Date.now()) {
 }
 
 function getRecommendedMg() {
-  const sel = document.getElementById('selPouchMg');
-  if (sel && sel.value !== 'Auto') return parseFloat(sel.value);
-  const outOfHome = (ses.DesktopOpen === false);
+  if (selectedTier && selectedTier !== 'Auto') return Number(selectedTier.replace(' mg',''));
   const tiers = [
-    { mg:8.0, stock:Number(cfg.Stock8Mg || 0) },
-    { mg:6.0, stock:Number(cfg.Stock6Mg || 0) },
-    { mg:4.0, stock:Number(cfg.Stock4Mg || 0) }
+    { mg: 8.0, stock: Number(cfg.Stock8Mg || 0) },
+    { mg: 6.0, stock: Number(cfg.Stock6Mg || 0) },
+    { mg: 4.0, stock: Number(cfg.Stock4Mg || 0) },
+    { mg: 1.5, stock: Number(cfg.Stock1_5Mg || 0) }
   ];
-  if (!outOfHome) tiers.push({ mg:1.5, stock:Number(cfg.Stock1_5Mg || 0) });
-  const avail = tiers.filter(t => t.stock > 0);
+  let avail = tiers.filter(t => t.stock > 0);
   if (!avail.length) return Number(cfg.PouchMg || 8.0);
-  const maxStk = Math.max(...avail.map(t => t.stock));
   const tgt = getEffectiveNicTarget();
-  const idealMg = Math.max(outOfHome ? 4.0 : 1.5, (tgt - (currNg * 0.79)) / 1.55);
+  if (tgt > 10.0 && avail.some(t => t.mg > 1.5)) avail = avail.filter(t => t.mg > 1.5);
+  if (tgt >= 13.0 && avail.some(t => t.mg > 4.0)) avail = avail.filter(t => t.mg > 4.0);
+  const maxStk = Math.max(1, ...avail.map(t => t.stock));
+  const targetAnchor = (tgt - 4.0) * 0.85;
+  const deficitMg = (tgt - (currNg * 0.72)) / 1.45;
+  const idealMg = Math.max(1.5, (0.65 * targetAnchor) + (0.35 * deficitMg));
   let best = avail[0], bestScore = Infinity;
   for (const t of avail) {
     const mgDiff = Math.abs(idealMg - t.mg);
-    const overPen = t.mg > (idealMg + 2.2) ? (t.mg - (idealMg + 2.2)) * 1.6 : 0;
-    const stockBonus = (t.stock / Math.max(1, maxStk)) * 4.5;
-    const score = mgDiff + overPen - stockBonus;
+    const overPen = t.mg > (idealMg + 2.0) ? (t.mg - (idealMg + 2.0)) * 1.8 : 0;
+    const stockRatio = t.stock / maxStk;
+    let stockBonus = stockRatio * 5.5;
+    if (t.mg === 8.0 && tgt >= 12.0) stockBonus += 1.8 * stockRatio;
+    let tierPen = 0;
+    if (t.mg === 4.0 && tgt > 11.0) tierPen += 2.8;
+    if (t.mg === 1.5 && tgt > 8.5) tierPen += 3.5;
+    const score = mgDiff + overPen + tierPen - stockBonus;
     if (score < bestScore) { bestScore = score; best = t; }
   }
   return best.mg;
