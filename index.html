@@ -1,98 +1,121 @@
-<div id="pkCleanBar">
-  <div id="pkCleanTop"><span id="pkNextTag">Next: --:--</span><span id="pkSyncTag">Synced --:--</span></div>
-  <div id="pkMetricRow">
-    <div class="pkMetricCard"><div class="pkMetricLbl">NICOTINE</div><div id="pkNicVal" class="pkMetricVal">-- ng/mL</div><div id="pkNicSub" class="pkMetricSub">L --% · R --% · Tin --</div></div>
-    <div class="pkMetricCard"><div class="pkMetricLbl">CAFFEINE</div><div id="pkCafVal" class="pkMetricVal">-- / -- mg</div><div id="pkCafSub" class="pkMetricSub">Active -- + Gut --</div></div>
-  </div>
-  <div id="pkRowBaly" class="pkDoseRow"></div>
-  <div id="pkRowPill" class="pkDoseRow"><button id="pkBtnRemBoth" type="button">Remove Both</button></div>
-  <div id="pkCleanMsg"></div>
-</div>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#12161c">
-<title>Pouch & Caffeine PK (Cloud)</title>
+<meta name="theme-color" content="#0f172a">
+<title>Pouch & Caffeine PK</title>
 <style>
-  :root { --bg:#12161c; --card:#1a202a; --ink:#f3f4f6; }
+  :root { --bg:#0b1120; --card:#111827; --ink:#f3f4f6; --border:#1f2937; }
   * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
   body { margin:0; padding:10px; background:var(--bg); color:var(--ink); }
-  .card { background:var(--card); border-radius:10px; padding:10px 12px; margin-bottom:10px; border:1px solid #2b3544; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .stat-main { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:700; color:#6ee7b7; line-height:1.45; }
+  .card { background:var(--card); border-radius:12px; padding:10px 12px; margin-bottom:9px; border:1px solid var(--border); }
+  .top-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; font-size:12px; font-weight:700; }
+  #pkNextTag { color:#6ee7b7; font-family:ui-monospace,Consolas,monospace; }
+  #pkSyncTag { background:#1e1b4b; color:#c4b5fd; padding:3px 9px; border-radius:999px; font-size:11px; cursor:pointer; }
+  .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .metric-box { background:#0f172a; border:1px solid #1e293b; border-radius:9px; padding:8px 10px; }
+  .metric-lbl { font-size:10px; color:#94a3b8; letter-spacing:.05em; font-weight:700; }
+  .metric-val { font-size:15px; font-weight:800; color:#f8fafc; margin-top:2px; font-family:ui-monospace,Consolas,monospace; }
+  .metric-sub { font-size:11px; color:#cbd5e1; margin-top:2px; }
   .advisor { font-size:13px; font-weight:700; color:#fde047; margin-bottom:8px; }
-  button { border:none; border-radius:8px; padding:10px 12px; color:#fff; font-weight:700; font-size:13px; cursor:pointer; flex:1 1 auto; min-height:40px; }
+  .row { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+  button, select, input[type=number] { border-radius:8px; font-weight:700; font-size:13px; min-height:38px; }
+  button { border:none; padding:8px 11px; color:#fff; cursor:pointer; flex:1 1 auto; }
   button:disabled { opacity:0.4; }
+  select, input[type=number] { background:#0f172a; color:#fff; border:1px solid #334155; padding:7px 8px; }
+  select { flex:0 0 auto; }
+  input[type=number] { width:72px; text-align:center; font-size:14px; }
   .b-green { background:#059669; } .b-amber { background:#b45309; } .b-blue { background:#2563eb; }
   .b-teal { background:#0d9488; } .b-purple { background:#7c3aed; } .b-red { background:#991b1b; } .b-gray { background:#374151; }
-  input[type=number] { background:#111827; color:#fff; border:1px solid #4b5563; border-radius:8px; padding:8px; width:76px; font-size:14px; font-weight:700; text-align:center; }
-  canvas { width:100%; height:210px; display:block; background:#151b24; border-radius:8px; }
-  .log { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; max-height:170px; overflow-y:auto; white-space:pre-wrap; color:#d1d5db; line-height:1.4; }
-  .badge { font-size:11px; padding:2px 8px; border-radius:99px; background:#1e3a8a; color:#93c5fd; float:right; }
-
-
-
-</style>
-<style id="pk-v2-style">
-#pkCleanBar{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin:8px 0}
-#pkCleanTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700}
-#pkNextTag{color:#6ee7b7}
-#pkSyncTag{background:#1e1b4b;color:#c4b5fd;padding:2px 8px;border-radius:999px;font-size:11px}
-#pkMetricRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.pkMetricCard{background:#111827;border-radius:8px;padding:8px}
-.pkMetricLbl{font-size:10px;color:#94a3b8;letter-spacing:.05em}
-.pkMetricVal{font-size:14px;font-weight:700;color:#f8fafc;margin-top:2px}
-.pkMetricSub{font-size:11px;color:#cbd5e1;margin-top:2px}
-.pkDoseRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
-.pkDoseRow input[type="number"]{width:64px!important;padding:7px 6px!important;border-radius:8px;background:#111827;color:#fff;border:1px solid #334155;font-weight:700;text-align:center}
-.pkDoseRow button{width:auto!important;max-width:max-content!important;min-width:0!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;padding:8px 11px!important;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer}
-#pkBtnRemBoth{background:#b45309;color:#fff;border:0}
-#pkCleanMsg{font-size:11px;color:#fcd34d;margin-top:4px;min-height:14px}
+  canvas { width:100%; height:215px; display:block; background:#0f172a; border-radius:8px; }
+  .log-hdr { display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#94a3b8; margin-bottom:6px; font-weight:700; }
+  .log { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; max-height:150px; overflow-y:auto; white-space:pre-wrap; color:#d1d5db; line-height:1.4; }
+  .msg { font-size:11px; color:#fcd34d; margin-top:6px; min-height:14px; }
 </style>
 </head>
-<div id="pkActionStrip"><button id="pkBtnRemBoth" type="button">Remove Both</button></div>
-  <div id="pkCleanMsg"></div>
-</div>
+<body>
 <div class="card">
-  <div><span id="syncBadge" class="badge">Connecting...</span></div>
-  <div id="stats" class="stat-main">Syncing Gist...</div>
-</div>
-<div class="card">
-  <div id="cafRec" class="advisor">Calculating...</div>
-  <div class="row">
-    <button id="btnRecCaf" class="b-green" onclick="logRecCaf()">Log Top-Up</button>
-    <button class="b-blue" onclick="pullCloud(true)">Sync Now</button>
+  <div class="top-row">
+    <span id="pkNextTag">NEXT · --:--</span>
+    <span id="pkSyncTag" title="Tap to set GitHub PAT">Connecting...</span>
+  </div>
+  <div class="metric-grid">
+    <div class="metric-box">
+      <div class="metric-lbl">NICOTINE</div>
+      <div id="pkNicVal" class="metric-val">-- / -- ng/mL</div>
+      <div id="pkNicSub" class="metric-sub">L --% · R --% · Tin --</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-lbl">CAFFEINE</div>
+      <div id="pkCafVal" class="metric-val">-- / -- mg</div>
+      <div id="pkCafSub" class="metric-sub">Active -- · +0 gut</div>
+    </div>
   </div>
 </div>
+
+<div class="card">
+  <div id="cafRec" class="advisor">Calculating...</div>
+  <div class="row" style="margin-bottom:8px;">
+    <button id="btnRecCaf" class="b-green" onclick="logRecCaf()">Top-Up</button>
+    <button class="b-blue" onclick="pullCloud(true)">Sync Now</button>
+  </div>
+  <div class="row">
+    <select id="selIntakeType" onchange="onIntakeTypeChange()">
+      <option value="Pill">Pill</option>
+      <option value="Baly">Baly (mL)</option>
+      <option value="Coffee">Coffee (mL)</option>
+    </select>
+    <input id="inpIntakeAmt" type="number" value="0.5" step="0.5" min="0.25" max="1000">
+    <button class="b-purple" onclick="logSelectedIntake()">Log</button>
+    <button id="btnRemBoth" class="b-amber" onclick="removeBothPouches()">Remove Both</button>
+  </div>
+  <div id="pkCleanMsg" class="msg"></div>
+</div>
+
 <div class="card">
   <div class="row" style="margin-bottom:8px;">
-    <button id="btnEarlyBrk" class="b-amber" onclick="toggleEarlyBreak()">Break After Dwell (OFF)</button>
-    <button id="btnEndBrk" class="b-gray" onclick="endBreakEarly()">End Break Early</button>
+    <button id="btnEarlyBrk" class="b-amber" onclick="triggerBreakAfterDwell()">Break After Dwell</button>
+    <button id="btnEndBrk" class="b-gray" onclick="endBreakEarly()">End Break</button>
     <button id="btnExtBrk" class="b-gray" onclick="extendBreak()">+10m Break</button>
   </div>
   <div class="row">
     <button id="btnAddTin" class="b-teal" onclick="addTin()">+1 Tin (+15)</button>
-    <button id="btnGum" class="b-teal" onclick="logGum()">Log Gum (2.0mg)</button>
-    <button class="b-red" onclick="undoLast()">Undo Last</button>
+    <button id="btnGum" class="b-teal" onclick="logGum()">Log Gum (2mg)</button>
+    <button class="b-red" onclick="undoLast()">Undo</button>
   </div>
 </div>
-<div class="card">
-  <div class="row">
-    <input id="inpMl" type="number" value="150" step="50" min="50" max="1000">
-    <button class="b-purple" onclick="logManualBaly()">Log Baly (mL)</button>
-    <input id="inpPill" type="number" value="0.5" step="0.5" min="0.25" max="2">
-    <button class="b-amber" onclick="logManualPill()">Log Pill</button>
-  </div>
-</div>
-<div class="card" style="padding:8px;"><canvas id="pkChart" width="720" height="320"></canvas></div>
-<div class="card"><div id="logBox" class="log"></div></div>
-<script>
-const CLOUD = { gistId: '07af93dffde5d97cdb015379e6b442c8', token: (localStorage.getItem('pk_gh_token') || (function(){ const t = prompt('Paste GitHub PAT for Gist sync:'); if(t){ localStorage.setItem('pk_gh_token', t.trim()); } return (localStorage.getItem('pk_gh_token') || ''); })()), ntfy: 'Trick-PKCF-1928' };
-let cfg = { CaffeineTargetMg:360, CaffeineTaperMgPerHour:12, CaffeineTaperFloorMg:330, NicotineTargetNgMl:14, NicotineFloorNgMl:8, PouchMg:1.5, PouchesPerTin:15, StockLeft:11, DwellMinutes:25, BreakMinutes:30, GumMg:2.0, BalyMgPer100Ml:24 };
-let taperStartTarget = 360, taperStartTime = Date.now(); let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_LEFT', NextActionTimeIso:new Date(Date.now()+25*60000).toISOString(), Events:[] };
 
+<div class="card" style="padding:8px;"><canvas id="pkChart" width="720" height="320"></canvas></div>
+<div class="card">
+  <div class="log-hdr"><span>SESSION LOG</span><span id="logSummary">Used: 0 | Tin: --</span></div>
+  <div id="logBox" class="log"></div>
+</div>
+
+<script>
+const CLOUD = {
+  gistId: '07af93dffde5d97cdb015379e6b442c8',
+  token: (localStorage.getItem('pk_gh_token') || '').trim(),
+  ntfy: 'Trick-PKCF-1928'
+};
+let cfg = { CaffeineTargetMg:360, CaffeineTaperMgPerHour:12, CaffeineTaperFloorMg:330, NicotineTargetNgMl:14, NicotineFloorNgMl:8, PouchMg:1.5, PouchesPerTin:15, StockLeft:8, DwellMinutes:25, BreakMinutes:30, GumMg:2.0, BalyMgPer100Ml:24, CoffeeMgPer100Ml:60, PillDefaultFraction:0.5, PillStep:0.5 };
+let taperStartTarget = 360, taperStartTime = Date.now(), schedIds = [];
+let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_LEFT', NextActionTimeIso:new Date(Date.now()+25*60000).toISOString(), Events:[] };
+let currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, rRem = 0, lCap = 0.87, rCap = 0.87;
+
+function setSyncText(t) { const el = document.getElementById('pkSyncTag'); if (el) el.textContent = t; }
+function setMsg(t) { const el = document.getElementById('pkCleanMsg'); if (el) el.textContent = t; }
+
+document.getElementById('pkSyncTag').onclick = function() {
+  const cur = localStorage.getItem('pk_gh_token') || '';
+  const t = prompt('GitHub PAT for Gist sync:', cur);
+  if (t !== null) {
+    const v = t.trim();
+    if (v) localStorage.setItem('pk_gh_token', v); else localStorage.removeItem('pk_gh_token');
+    CLOUD.token = v;
+    pullCloud(true);
+  }
+};
 
 function getEffCafTarget(dt) {
   if (cfg.CaffeineTaperMgPerHour > 0 && taperStartTarget > cfg.CaffeineTaperFloorMg) {
@@ -101,6 +124,7 @@ function getEffCafTarget(dt) {
   }
   return cfg.CaffeineTargetMg;
 }
+
 function getCompDeficit() {
   const eff = getEffCafTarget(new Date());
   return Math.max(0, (eff - ((currCaf * 0.912) + (currCafGut * 0.85))) / 0.88);
@@ -122,8 +146,7 @@ async function rescheduleAlerts(pts) {
   const nextMs = new Date(ses.NextActionTimeIso).getTime();
   const id1 = await sendNtfy('Pouch Timer Ready', 'Next step: ' + ses.NextActionType + ' (' + cfg.PouchMg + ' mg)', nextMs, 'high', 'alarm_clock');
   if (id1) schedIds.push(id1);
-
-  let fPt = null;
+  let sawAbove = currNg > (cfg.NicotineFloorNgMl + 0.5), fPt = null;
   for (const p of pts) {
     if (!p.future) continue;
     if (p.ng > (cfg.NicotineFloorNgMl + 0.5)) sawAbove = true;
@@ -135,17 +158,63 @@ async function rescheduleAlerts(pts) {
   }
 }
 
-async function pullCloud(force) { if (!CLOUD.gistId) return; try { const hdr = { "Accept": "application/vnd.github+json" }; const cleanTok = (CLOUD.token || "").replace(/[^\x21-\x7E]/g, ""); if (cleanTok) hdr["Authorization"] = "Bearer " + cleanTok; const r = await fetch("https://api.github.com/gists/" + CLOUD.gistId + "?_=" + Date.now(), { headers: hdr, cache: "no-store" }); if (!r.ok) { document.getElementById("syncBadge").textContent = (r.status === 401 || r.status === 403) ? "Auth " + r.status : "Err " + r.status; return; } const g = await r.json(); const fileObj = g.files && (g.files["pouch_pk_state.json"] || g.files["pouch_pk.state.json"]); if (!fileObj || !fileObj.content || fileObj.content === "{}") return; const d = JSON.parse(fileObj.content); if (d.ses) { if (d.ses.NextActionIso && !d.ses.NextActionTimeIso) d.ses.NextActionTimeIso = d.ses.NextActionIso; if (force || new Date(d.ses.UpdatedAtIso) > new Date(ses.UpdatedAtIso)) { if (d.cfg) cfg = Object.assign(cfg, d.cfg); ses = Object.assign(ses, d.ses); taperStartTarget = cfg.CaffeineTargetMg; taperStartTime = ses.SessionStartIso ? new Date(ses.SessionStartIso).getTime() : Date.now(); document.getElementById("syncBadge").textContent = (CLOUD.token ? "Synced " : "ReadOnly ") + new Date().toTimeString().slice(0,5); syncUI(); drawChart(); } } } catch(e) { document.getElementById("syncBadge").textContent = "Err: " + ((e && e.message) ? e.message.slice(0,22) : "Offline"); } } async function pushCloud() { ses.UpdatedAtIso = new Date().toISOString(); ses.NextActionIso = ses.NextActionTimeIso; syncUI(); const { pts } = computeSeries(); drawChart(); if (!CLOUD.gistId) return; if (!CLOUD.token) { document.getElementById("syncBadge").textContent = "No Token (Tap)"; return; } document.getElementById("syncBadge").textContent = "Saving..."; try { const r = await fetch("https://api.github.com/gists/" + CLOUD.gistId, { method: "PATCH", headers: { "Authorization": "Bearer " + CLOUD.token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" }, body: JSON.stringify({ files: { "pouch_pk_state.json": { content: JSON.stringify({ cfg, ses }) } } }) }); if (!r.ok) { document.getElementById("syncBadge").textContent = "Save " + r.status; return; } document.getElementById("syncBadge").textContent = "Synced " + new Date().toTimeString().slice(0,5); await rescheduleAlerts(pts); } catch(e) { document.getElementById("syncBadge").textContent = "Save Error"; } } (function(){ ["syncBadge","pkSyncTag"].forEach(function(id){ const sb = document.getElementById(id); if (sb) { sb.style.cursor = "pointer"; sb.title = "Tap to set GitHub PAT"; sb.onclick = function(){ const cur = localStorage.getItem("pk_gh_token") || ""; const t = prompt("GitHub PAT for Gist sync:", cur); if (t !== null) { const v = t.trim(); if (v) localStorage.setItem("pk_gh_token", v); else localStorage.removeItem("pk_gh_token"); CLOUD.token = v; pullCloud(true); } }; } }); })();
+async function pullCloud(force) {
+  if (!CLOUD.gistId) return;
+  try {
+    const hdr = { 'Accept': 'application/vnd.github+json' };
+    const cleanTok = (CLOUD.token || '').replace(/[^\x21-\x7E]/g, '');
+    if (cleanTok) hdr['Authorization'] = 'Bearer ' + cleanTok;
+    const r = await fetch('https://api.github.com/gists/' + CLOUD.gistId + '?_=' + Date.now(), { headers: hdr, cache: 'no-store' });
+    if (!r.ok) { setSyncText((r.status === 401 || r.status === 403) ? 'Auth ' + r.status : 'Err ' + r.status); return; }
+    const g = await r.json();
+    const fileObj = g.files && (g.files['pouch_pk_state.json'] || g.files['pouch_pk.state.json']);
+    if (!fileObj || !fileObj.content || fileObj.content === '{}') return;
+    const d = JSON.parse(fileObj.content);
+    if (d.ses) {
+      if (d.ses.NextActionIso && !d.ses.NextActionTimeIso) d.ses.NextActionTimeIso = d.ses.NextActionIso;
+      if (force || new Date(d.ses.UpdatedAtIso) > new Date(ses.UpdatedAtIso)) {
+        if (d.cfg) cfg = Object.assign(cfg, d.cfg);
+        ses = Object.assign(ses, d.ses);
+        taperStartTarget = cfg.CaffeineTargetMg;
+        taperStartTime = ses.SessionStartIso ? new Date(ses.SessionStartIso).getTime() : Date.now();
+        setSyncText((cleanTok ? 'Synced ' : 'ReadOnly ') + new Date().toTimeString().slice(0,5));
+        syncUI(); drawChart();
+      }
+    }
+  } catch(e) { setSyncText('Err: ' + ((e && e.message) ? e.message.slice(0,22) : 'Offline')); }
+}
+
+async function pushCloud() {
+  ses.UpdatedAtIso = new Date().toISOString();
+  ses.NextActionIso = ses.NextActionTimeIso;
+  syncUI(); const { pts } = computeSeries(); drawChart();
+  if (!CLOUD.gistId) return;
+  const cleanTok = (CLOUD.token || '').replace(/[^\x21-\x7E]/g, '');
+  if (!cleanTok) { setSyncText('No Token (Tap)'); return; }
+  setSyncText('Saving...');
+  try {
+    const r = await fetch('https://api.github.com/gists/' + CLOUD.gistId, {
+      method: 'PATCH',
+      headers: { 'Authorization': 'Bearer ' + cleanTok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: { 'pouch_pk_state.json': { content: JSON.stringify({ cfg, ses }) } } })
+    });
+    if (!r.ok) { setSyncText('Save ' + r.status); return; }
+    setSyncText('Synced ' + new Date().toTimeString().slice(0,5));
+    await rescheduleAlerts(pts);
+  } catch(e) { setSyncText('Save Error'); }
+}
+
 function syncUI() {
   document.getElementById('btnAddTin').textContent = '+1 Tin (+' + cfg.PouchesPerTin + ')';
   document.getElementById('btnGum').textContent = 'Log Gum (' + cfg.GumMg + 'mg)';
-  document.getElementById('btnEarlyBrk').textContent = ses.EarlyBreak ? 'Break After Dwell (ON)' : 'Break After Dwell (OFF)';
-  document.getElementById('btnEarlyBrk').className = ses.EarlyBreak ? 'b-green' : 'b-amber';
+  const eb = document.getElementById('btnEarlyBrk');
+  eb.textContent = ses.EarlyBreak ? 'Break Queued' : 'Break After Dwell';
+  eb.disabled = !!ses.EarlyBreak;
+  document.getElementById('logSummary').textContent = 'Used: ' + ses.PouchCount + ' | Tin: ' + cfg.StockLeft;
   const box = document.getElementById('logBox');
-  box.textContent = 'Used: ' + ses.PouchCount + ' | Tin Left: ' + cfg.StockLeft + '\n';
-  [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)).forEach(ev => {
-    box.textContent += '[' + new Date(ev.TimeIso).toTimeString().slice(0,8) + '] ' + ev.Type + ' -> ' + ev.Note + '\n';
-  });
+  box.textContent = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)).map(ev =>
+    '[' + new Date(ev.TimeIso).toTimeString().slice(0,8) + '] ' + ev.Type + ' · ' + ev.Note
+  ).join('\n');
   box.scrollTop = box.scrollHeight;
 }
 
@@ -153,17 +222,20 @@ function computeSeries() {
   const now = new Date(), start = new Date(ses.SessionStartIso), end = new Date(now.getTime() + 150*60000);
   const mins = Math.max(15, Math.ceil((end - start)/60000));
   const evs = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso));
-  let idx = 0, nicMass = ses.InitNicMass || 0, cafGut = 0, cafBody = ses.InitCafMass || 0, lr = 0, rr = 0, gr = 0, lRate = 0.055, rRate = 0.055;
+  let idx = 0, nicMass = ses.InitNicMass || 0, cafGut = 0, cafBody = ses.InitCafMass || 0;
+  let lr = 0, rr = 0, gr = 0, lRate = 0.055, rRate = 0.055;
+  const baseCap = Math.max(0.1, (cfg.PouchMg || 1.5) * 0.58);
+  let lc = baseCap, rc = baseCap, snapSet = false;
   let peakN = Math.max((nicMass*1000)/180, cfg.NicotineTargetNgMl), peakC = Math.max(cafBody, cfg.CaffeineTargetMg);
   const nextT = new Date(ses.NextActionTimeIso), pts = [];
   for (let m = 0; m <= mins; m++) {
     const cur = new Date(start.getTime() + m*60000);
     while (idx < evs.length && new Date(evs[idx].TimeIso) <= cur) {
       const e = evs[idx], bio = e.Mg * 0.58;
-      if (e.Type === 'CHEW_DUMP') { lr = e.Mg*0.52; lRate = 0.24; rr = 0; }
-      else if (e.Type === 'SINGULAR_IN') { lr = bio; lRate = 0.055; rr = 0; }
-      else if (e.Type === 'LEFT_IN' || e.Type === 'SINGLE_LEFT_IN') { lr = bio; lRate = 0.055; lCap = bio; if(e.Type==='SINGLE_LEFT_IN') rr=0; }
-      else if (e.Type === 'RIGHT_IN' || e.Type === 'SINGLE_RIGHT_IN') { rr = bio; rRate = 0.055; rCap = bio; if(e.Type==='SINGLE_RIGHT_IN') lr=0; }
+      if (e.Type === 'CHEW_DUMP') { lr = e.Mg*0.52; lRate = 0.24; lc = lr; rr = 0; }
+      else if (e.Type === 'SINGULAR_IN') { lr = bio; lRate = 0.055; lc = bio; rr = 0; }
+      else if (e.Type === 'LEFT_IN' || e.Type === 'SINGLE_LEFT_IN') { lr = bio; lRate = 0.055; lc = bio; if (e.Type === 'SINGLE_LEFT_IN') rr = 0; }
+      else if (e.Type === 'RIGHT_IN' || e.Type === 'SINGLE_RIGHT_IN') { rr = bio; rRate = 0.055; rc = bio; if (e.Type === 'SINGLE_RIGHT_IN') lr = 0; }
       else if (e.Type === 'GUM_IN') { gr = e.Mg*0.48; }
       else if (e.Type === 'LEFT_OUT') lr = 0; else if (e.Type === 'RIGHT_OUT') rr = 0; else if (e.Type === 'BOTH_OUT') { lr = 0; rr = 0; }
       else if (e.Type === 'CAFFEINE') cafGut += e.Mg;
@@ -179,8 +251,14 @@ function computeSeries() {
     if (gr > 0) { const d = gr*0.085; gr -= d; absN += d; }
     nicMass = nicMass*(1 - 0.005776) + absN; const ng = (nicMass*1000)/180; if (ng > peakN) peakN = ng;
     const absC = cafGut * 0.065; cafGut -= absC; cafBody = cafBody*(1 - 0.0023105) + absC; if (cafBody > peakC) peakC = cafBody;
-
+    if (!snapSet && cur >= now) {
+      currNg = ng; currCaf = cafBody; currCafGut = cafGut; lRem = lr; rRem = rr; lCap = lc; rCap = rc; snapSet = true;
+    }
     pts.push({ time: cur, ng, caf: cafBody, future: cur > now });
+  }
+  if (!snapSet && pts.length) {
+    const last = pts[pts.length - 1];
+    currNg = last.ng; currCaf = last.caf; currCafGut = cafGut; lRem = lr; rRem = rr; lCap = lc; rCap = rc;
   }
   return { pts, peakN, peakC };
 }
@@ -208,36 +286,61 @@ function advanceStep() {
   pushCloud();
 }
 
+function onIntakeTypeChange() {
+  const mode = document.getElementById('selIntakeType').value;
+  const inp = document.getElementById('inpIntakeAmt');
+  if (mode === 'Pill') { inp.min = 0.25; inp.max = 4; inp.step = cfg.PillStep || 0.5; inp.value = cfg.PillDefaultFraction || 0.5; }
+  else if (mode === 'Baly') { inp.min = 50; inp.max = 1000; inp.step = 50; inp.value = 150; }
+  else { inp.min = 25; inp.max = 600; inp.step = 25; inp.value = 100; }
+}
+
+function logSelectedIntake() {
+  const mode = document.getElementById('selIntakeType').value;
+  const amt = parseFloat(document.getElementById('inpIntakeAmt').value) || 0;
+  if (amt <= 0) return;
+  let mg = 0, note = '';
+  if (mode === 'Pill') { mg = Math.round(amt * 200 * 10) / 10; note = 'Pill x' + amt + ' (' + mg + ' mg)'; }
+  else if (mode === 'Baly') { mg = Math.round(amt * ((cfg.BalyMgPer100Ml || 24) / 100) * 10) / 10; note = 'Baly ' + amt + ' mL (' + mg + ' mg)'; }
+  else { mg = Math.round(amt * ((cfg.CoffeeMgPer100Ml || 60) / 100) * 10) / 10; note = 'Coffee ' + amt + ' mL (' + mg + ' mg)'; }
+  ses.Events.push({ TimeIso: new Date().toISOString(), Type:'CAFFEINE', Mg:mg, Pouch:ses.PouchCount, Note:note });
+  setMsg('Logged ' + note);
+  pushCloud();
+}
+
 function logRecCaf() {
-  computeSeries(); const def = getCompDeficit(), mgPerMl = cfg.BalyMgPer100Ml / 100;
+  computeSeries(); const def = getCompDeficit(), mgPerMl = (cfg.BalyMgPer100Ml || 24) / 100;
   const ml = def >= 6 ? Math.max(50, Math.round((def / mgPerMl) / 50) * 50) : 150;
   const mg = Math.round(ml * mgPerMl * 10) / 10;
   ses.Events.push({ TimeIso: new Date().toISOString(), Type:'CAFFEINE', Mg:mg, Pouch:ses.PouchCount, Note:'Top-Up: ' + ml + ' mL Baly (' + mg + ' mg)' });
+  setMsg('Logged Top-Up +' + mg + ' mg');
   pushCloud();
 }
-function logManualBaly() {
-  const ml = parseFloat(document.getElementById('inpMl').value) || 150, mg = Math.round(ml * (cfg.BalyMgPer100Ml / 100) * 10) / 10;
-  ses.Events.push({ TimeIso: new Date().toISOString(), Type:'CAFFEINE', Mg:mg, Pouch:ses.PouchCount, Note:'Baly ' + ml + ' mL (' + mg + ' mg)' });
+
+function removeBothPouches() {
+  const nowIso = new Date().toISOString();
+  ses.Events.push({ TimeIso: nowIso, Type:'BOTH_OUT', Mg:cfg.PouchMg || 1.5, Pouch:ses.PouchCount, Note:'Removed both pouches (mobile)' });
+  ses.NextActionType = 'PLACE_LEFT';
+  ses.NextActionTimeIso = new Date(Date.now() + (cfg.BreakMinutes || 30)*60000).toISOString();
+  setMsg('Removed both pouches · Break started');
   pushCloud();
 }
-function logManualPill() {
-  const fr = parseFloat(document.getElementById('inpPill').value) || 0.5, mg = Math.round(fr * 220 * 10) / 10;
-  ses.Events.push({ TimeIso: new Date().toISOString(), Type:'CAFFEINE', Mg:mg, Pouch:ses.PouchCount, Note:'Pill x' + fr + ' (' + mg + ' mg)' });
+
+function triggerBreakAfterDwell() {
+  if (ses.EarlyBreak || ['PLACE_LEFT','SINGLE_LEFT','SCHED_BREAK'].includes(ses.NextActionType)) return;
+  ses.EarlyBreak = true; ses.SavedNextType = ses.NextActionType; ses.NextActionType = 'SCHED_BREAK';
+  setMsg('Break queued after current dwell');
   pushCloud();
 }
-function toggleEarlyBreak() {
-  if (!ses.EarlyBreak) { ses.EarlyBreak = true; ses.SavedNextType = ses.NextActionType; ses.NextActionType = 'SCHED_BREAK'; }
-  else { ses.EarlyBreak = false; ses.NextActionType = ses.SavedNextType || 'PLACE_LEFT'; }
-  pushCloud();
-}
+
 function endBreakEarly() { if (['PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType)) { ses.NextActionTimeIso = new Date(Date.now() + 1000).toISOString(); advanceStep(); } }
-function extendBreak() { if (['PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType)) { ses.NextActionTimeIso = new Date(new Date(ses.NextActionTimeIso).getTime() + 10*60000).toISOString(); pushCloud(); } }
-function addTin() { cfg.StockLeft += cfg.PouchesPerTin; pushCloud(); }
-function logGum() { ses.GumCount = (ses.GumCount || 0) + 1; ses.Events.push({ TimeIso: new Date().toISOString(), Type:'GUM_IN', Mg:cfg.GumMg, Pouch:ses.GumCount, Note:'Gum #' + ses.GumCount + ' (' + cfg.GumMg + ' mg)' }); pushCloud(); }
+function extendBreak() { if (['PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType)) { ses.NextActionTimeIso = new Date(new Date(ses.NextActionTimeIso).getTime() + 10*60000).toISOString(); setMsg('Extended break +10m'); pushCloud(); } }
+function addTin() { cfg.StockLeft += cfg.PouchesPerTin; setMsg('Added +1 tin'); pushCloud(); }
+function logGum() { ses.GumCount = (ses.GumCount || 0) + 1; ses.Events.push({ TimeIso: new Date().toISOString(), Type:'GUM_IN', Mg:cfg.GumMg, Pouch:ses.GumCount, Note:'Gum #' + ses.GumCount + ' (' + cfg.GumMg + ' mg)' }); setMsg('Logged Gum'); pushCloud(); }
 function undoLast() {
   if (!ses.Events.length) return;
   const ev = ses.Events.pop();
   if (['LEFT_IN','RIGHT_IN','SINGLE_LEFT_IN','SINGLE_RIGHT_IN','SINGULAR_IN','CHEW_DUMP'].includes(ev.Type)) { if (ses.PouchCount > 0) ses.PouchCount--; cfg.StockLeft++; }
+  setMsg('Undid: ' + ev.Note);
   pushCloud();
 }
 
@@ -251,7 +354,7 @@ function drawChart() {
   const maxC = Math.max(500, Math.ceil((Math.max(peakC, nowTgt)*1.12)/100)*100);
   g.font = '12px monospace';
   for (let k = 0; k <= 4; k++) {
-    const y = pT + ph*(1 - k/4); g.strokeStyle = '#2d3748'; g.beginPath(); g.moveTo(pL,y); g.lineTo(w-pR,y); g.stroke();
+    const y = pT + ph*(1 - k/4); g.strokeStyle = '#1e293b'; g.beginPath(); g.moveTo(pL,y); g.lineTo(w-pR,y); g.stroke();
     g.fillStyle = '#22d3ee'; g.fillText(Math.round(maxN*k/4)+'ng', 4, y+4);
     g.fillStyle = '#fbbf24'; g.fillText(Math.round(maxC*k/4)+'mg', w-pR+6, y+4);
   }
@@ -274,86 +377,37 @@ function drawChart() {
   g.setLineDash([]); g.strokeStyle = '#ffffff'; g.beginPath(); g.moveTo(nowX, pT); g.lineTo(nowX, h-pB); g.stroke();
 }
 
-setInterval(() => {
+function refreshTicker() {
   const now = new Date(); computeSeries();
-  const lP = Math.max(0, Math.round((lRem/lCap)*100)), rP = Math.max(0, Math.round((rRem/rCap)*100));
-  const tot = currCaf + currCafGut, tgtC = getEffCafTarget(now), mgPerMl = cfg.BalyMgPer100Ml / 100, def = getCompDeficit();
+  const lP = Math.max(0, Math.round((lRem/Math.max(0.01,lCap))*100)), rP = Math.max(0, Math.round((rRem/Math.max(0.01,rCap))*100));
+  const tot = currCaf + currCafGut, tgtC = getEffCafTarget(now), mgPerMl = (cfg.BalyMgPer100Ml || 24) / 100, def = getCompDeficit();
   if (def >= 6) {
     const ml = Math.max(50, Math.round((def / mgPerMl) / 50) * 50);
-    document.getElementById('cafRec').textContent = 'DRINK NOW: Pour ' + ml + ' mL Baly (+' + Math.round(ml*mgPerMl) + ' mg) -> ' + tgtC + ' mg';
-    document.getElementById('btnRecCaf').textContent = 'Log Top-Up (' + ml + ' mL)';
+    document.getElementById('cafRec').textContent = 'TOP-UP: +' + Math.round(ml*mgPerMl) + ' mg (' + ml + ' mL Baly)';
+    document.getElementById('btnRecCaf').textContent = 'Top-Up (' + ml + ' mL)';
   } else {
-    document.getElementById('cafRec').textContent = 'ON/ABOVE TARGET (' + Math.round(tot) + ' / ' + tgtC + ' mg)';
+    document.getElementById('cafRec').textContent = 'TARGET MET (' + Math.round(tot) + ' / ' + tgtC + ' mg)';
     document.getElementById('btnRecCaf').textContent = 'Log 150 mL Baly';
   }
   const onBrk = ['PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType);
-  document.getElementById('btnEndBrk').disabled = !onBrk; document.getElementById('btnExtBrk').disabled = !onBrk;
+  document.getElementById('btnEndBrk').disabled = !onBrk;
+  document.getElementById('btnExtBrk').disabled = !onBrk;
+  document.getElementById('btnEarlyBrk').disabled = (ses.EarlyBreak || onBrk || ses.NextActionType === 'SCHED_BREAK');
 
   const remMs = new Date(ses.NextActionTimeIso) - now;
   if (remMs <= 0) { advanceStep(); return; }
   const mm = String(Math.floor(remMs/60000)).padStart(2,'0'), ss = String(Math.floor((remMs%60000)/1000)).padStart(2,'0');
-  const head = onBrk ? 'ON BREAK -> Ends ' + new Date(ses.NextActionTimeIso).toTimeString().slice(0,8) + ' (' + mm + ':' + ss + ')' : 'Next (' + ses.NextActionType + ') in ' + mm + ':' + ss;
-  document.getElementById('stats').textContent = head + '\nNIC: ' + currNg.toFixed(1) + ' / ' + cfg.NicotineTargetNgMl + ' ng/mL (L:' + lP + '% R:' + rP + '%) | Left: ' + cfg.StockLeft + '\nCAF: ' + Math.round(currCaf) + ' mg active (+' + Math.round(currCafGut) + ' gut = ' + Math.round(tot) + ' total) vs ' + tgtC + ' mg';
-}, 1000);
+  document.getElementById('pkNextTag').textContent = (onBrk ? 'BREAK ENDS · ' : ses.NextActionType + ' · ') + mm + ':' + ss;
+  document.getElementById('pkNicVal').textContent = currNg.toFixed(1) + ' / ' + cfg.NicotineTargetNgMl + ' ng/mL';
+  document.getElementById('pkNicSub').textContent = 'L ' + lP + '% · R ' + rP + '% · Tin ' + cfg.StockLeft;
+  document.getElementById('pkCafVal').textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
+  document.getElementById('pkCafSub').textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut';
+}
 
+setInterval(refreshTicker, 1000);
 setInterval(() => pullCloud(false), 25000);
+refreshTicker();
 pullCloud(true);
-</script>
-<style id="pk-compact-ui">.status-card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px;margin-bottom:10px}.status-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12px;font-weight:700;color:#6ee7b7}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric-box{background:#111827;border-radius:8px;padding:8px}.metric-sub{font-size:11px;color:#94a3b8;margin-top:2px}.dose-grid{display:grid;grid-template-columns:72px 1fr;gap:8px;margin-bottom:10px}.dose-grid button{width:auto!important;min-width:0!important}
-
-
-</style>
-<script id="pk-v2-script">
-(function(){
-  const rowBaly = document.getElementById("pkRowBaly"); const rowPill = document.getElementById("pkRowPill"); const remBtn = document.getElementById("pkBtnRemBoth"); const msgEl = document.getElementById("pkCleanMsg");
-  const allBtns = Array.from(document.querySelectorAll("button")).filter(b => b.id !== "pkBtnRemBoth");
-  const pillBtn = allBtns.find(b => (b.textContent || "").trim() === "Log Pill" || (b.getAttribute("onclick") || "").includes("logManualPill"));
-  const pillInp = document.getElementById("inpPill") || (pillBtn && pillBtn.previousElementSibling && pillBtn.previousElementSibling.tagName === "INPUT" ? pillBtn.previousElementSibling : null);
-  const mlBtn = allBtns.find(b => (b.textContent || "").includes("Log Baly"));
-  const mlInp = document.getElementById("inpMl") || (mlBtn && mlBtn.previousElementSibling && mlBtn.previousElementSibling.tagName === "INPUT" ? mlBtn.previousElementSibling : Array.from(document.querySelectorAll("input[type=number]")).find(i => i !== pillInp));
-  if (rowBaly) { [mlInp, mlBtn].forEach(el => { if (el) rowBaly.appendChild(el); }); }
-  if (rowPill) { [pillInp, pillBtn, remBtn].forEach(el => { if (el) rowPill.appendChild(el); }); }
-  if (remBtn) {
-    remBtn.addEventListener("click", async () => {
-      remBtn.disabled = true; if (msgEl) msgEl.textContent = "Removing both pouches & syncing...";
-      try {
-        const nowIso = new Date().toISOString();
-        if (typeof ses === "object" && ses) {
-          if (!Array.isArray(ses.Events)) ses.Events = [];
-          ses.Events.push({ TimeIso: nowIso, Type: "BOTH_OUT", Mg: (typeof cfg === "object" && cfg && cfg.PouchMg) ? cfg.PouchMg : 1.5, Pouch: (ses.PouchCount || 0), Note: "Removed both pouches manually (mobile)" });
-          ses.UpdatedAtIso = nowIso; ses.NextActionType = "PLACE_LEFT";
-          if ("LeftRem" in ses) ses.LeftRem = 0; if ("RightRem" in ses) ses.RightRem = 0;
-        }
-        if (typeof syncUI === "function") syncUI();
-        if (typeof computeSeries === "function" && typeof drawChart === "function") { computeSeries(); drawChart(); }
-        if (typeof pushCloud === "function") { await pushCloud(); }
-        if (msgEl) msgEl.textContent = "BOTH_OUT synced (" + new Date().toLocaleTimeString() + ")";
-      } catch (e) { if (msgEl) msgEl.textContent = "Sync error: " + e.message; } finally { remBtn.disabled = false; }
-    });
-  }
-  function syncCards() {
-    const nextEl = document.getElementById("pkNextTag"); const syncEl = document.getElementById("pkSyncTag"); const nicV = document.getElementById("pkNicVal"); const nicS = document.getElementById("pkNicSub"); const cafV = document.getElementById("pkCafVal"); const cafS = document.getElementById("pkCafSub");
-    if (!nextEl) return;
-    const badge = document.getElementById("syncBadge");
-    if (syncEl && badge && badge.textContent && badge.textContent !== "Connecting...") syncEl.textContent = badge.textContent;
-    if (typeof ses === "object" && ses && ses.NextActionTimeIso) {
-      const remSec = Math.max(0, Math.floor((new Date(ses.NextActionTimeIso).getTime() - Date.now()) / 1000));
-      nextEl.textContent = (ses.NextActionType || "NEXT") + " · " + String(Math.floor(remSec/60)).padStart(2,"0") + ":" + String(remSec%60).padStart(2,"0");
-    }
-    const txt = (document.body.innerText || "").replace(/\s+/g, " ");
-    const nicM = txt.match(/([0-9]+(?:\.[0-9]+)?)\s*\/\s*([0-9]+(?:\.[0-9]+)?)\s*ng\/mL/i);
-    const lrM = txt.match(/L:\s*([0-9]+)%\s*R:\s*([0-9]+)%/i);
-    const leftM = txt.match(/Left:\s*([0-9]+)/i);
-    const cafM = txt.match(/([0-9]+(?:\.[0-9]+)?)\s*mg\s*active(?:\s*\(\+?([0-9]+(?:\.[0-9]+)?)\s*gut[^\)]*\))?\s*vs\s*([0-9]+(?:\.[0-9]+)?)\s*mg/i);
-    if (nicV && nicM) nicV.textContent = nicM[1] + " / " + nicM[2] + " ng/mL";
-    if (nicS) nicS.textContent = "L " + (lrM ? lrM[1] : "--") + "% · R " + (lrM ? lrM[2] : "--") + "% · Tin " + (leftM ? leftM[1] : "--");
-    if (cafV && cafS && cafM) {
-      const act = parseFloat(cafM[1]) || 0; const gut = parseFloat(cafM[2]) || 0; const tgt = parseFloat(cafM[3]) || 370;
-      cafV.textContent = Math.round(act + gut) + " / " + tgt + " mg"; cafS.textContent = "Active " + Math.round(act) + " mg · +" + Math.round(gut) + " gut";
-    }
-  }
-  syncCards(); setInterval(syncCards, 1000);
-})();
 </script>
 </body>
 </html>
