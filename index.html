@@ -215,7 +215,7 @@ function getRecommendedMg(atNow = false) {
     { mg: 4.0, stock: Number(cfg.Stock4Mg || 0) },
     { mg: 1.5, stock: Number(cfg.Stock1_5Mg || 0) }
   ];
-  let avail = tiers.filter(t => t.stock > 0);
+  const isOut = Boolean((ses && (ses.OutOfHome || ses.outOfHome)) || (cfg && (cfg.OutOfHome || cfg.outOfHome))); let avail = tiers.filter(t => t.stock > 0 && !(isOut && t.mg === 8.0));
   if (!avail.length) return Number(cfg.PouchMg || 8.0);
   const nowMs = Date.now();
   const brkM = Number(cfg.BreakMinutes || 30);
