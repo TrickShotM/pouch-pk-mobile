@@ -123,7 +123,7 @@ const CLOUD = {
   token: (localStorage.getItem('pk_gh_token') || '').trim(),
   ntfy: 'Trick-PKCF-1928'
 };
-let cfg = { CaffeineTargetMg:370, CaffeineTaperMgPerHour:10, CaffeineTaperFloorMg:350, NicotineTargetNgMl:14, NicotineBaseTargetNgMl:14, NicotineTaperHoldDays:7, NicotineTaperStepNgMl:1, NicotineTaperStepDays:7, NicotineTaperFloorNgMl:6, BupropionStartIso:'', SmokeFreeSinceIso:'', NicotineFloorNgMl:8, PouchMg:8.0, Stock1_5Mg:6, Stock4Mg:15, Stock6Mg:30, Stock8Mg:39, StockLeft:90, DwellMinutes:40, BreakMinutes:30, BalyMgPer100Ml:24, CoffeeMgPer100Ml:60, PillDefaultFraction:0.5, PillStep:0.5 };
+let cfg = { CaffeineTargetMg:370, CaffeineBaseTargetMg:370, CaffeineTaperHoldDays:7, CaffeineTaperStepMg:15, CaffeineTaperStepDays:7, CaffeineLongTermFloorMg:200, CaffeineTaperMgPerHour:10, CaffeineTaperFloorMg:350, NicotineTargetNgMl:14, NicotineBaseTargetNgMl:14, NicotineTaperHoldDays:7, NicotineTaperStepNgMl:1, NicotineTaperStepDays:7, NicotineTaperFloorNgMl:6, BupropionStartIso:'', SmokeFreeSinceIso:'', NicotineFloorNgMl:8, PouchMg:8.0, Stock1_5Mg:6, Stock4Mg:15, Stock6Mg:30, Stock8Mg:39, StockLeft:90, DwellMinutes:40, BreakMinutes:30, BalyMgPer100Ml:24, CoffeeMgPer100Ml:60, PillDefaultFraction:0.5, PillStep:0.5 };
 let taperStartTarget = 370, taperStartTime = Date.now(), schedIds = [], lastNtfySig = localStorage.getItem('pk_last_ntfy_sig') || '';
 let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), CafTaperAnchorIso:new Date().toISOString(), CafTaperAnchorTarget:370, DesktopOpen:false, RemoteCloseDesktop:false, InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_POUCH', NextActionTimeIso:new Date(Date.now()+40*60000).toISOString(), Events:[] };
 let currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, lCap = 3.68;
@@ -176,7 +176,7 @@ function updateSmokeHero(dtMs = Date.now()) {
   const sinceEl = document.getElementById('sfSinceTxt');
   if (sinceEl) sinceEl.textContent = 'Quit: ' + new Date(startMs).toLocaleDateString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
   const tapEl = document.getElementById('sfTaperTxt');
-  if (tapEl) tapEl.textContent = 'Goal: ' + getEffectiveNicTarget(dtMs).toFixed(2) + ' ng/mL';
+  if (tapEl) tapEl.textContent = 'Nic: ' + getEffectiveNicTarget(dtMs).toFixed(2) + ' ng · Caf: ' + getDailyCafBase(dtMs).toFixed(0) + ' mg';
 }
 
 function getRecommendedMg() {
@@ -222,12 +222,27 @@ function restorePouchTier(mg) {
   cfg.StockLeft = (cfg.Stock8Mg||0) + (cfg.Stock6Mg||0) + (cfg.Stock4Mg||0) + (cfg.Stock1_5Mg||0);
 }
 
+function getDailyCafBase(dtMs = Date.now()) {
+  const base = Number(cfg.CaffeineBaseTargetMg || cfg.CaffeineTargetMg || 370);
+  const startMs = cfg.SmokeFreeSinceIso ? new Date(cfg.SmokeFreeSinceIso).getTime() : new Date(ses.SessionStartIso).getTime();
+  const daysFree = Math.max(0, (dtMs - startMs) / 86400000);
+  const hold = Number(cfg.CaffeineTaperHoldDays ?? 7);
+  const stepDays = Math.max(1, Number(cfg.CaffeineTaperStepDays || 7));
+  const stepMg = Number(cfg.CaffeineTaperStepMg ?? 15);
+  const floor = Number(cfg.CaffeineLongTermFloorMg || 200);
+  if (daysFree <= hold) return Math.round(base * 10) / 10;
+  return Math.round(Math.max(floor, base - ((daysFree - hold) / stepDays) * stepMg) * 10) / 10;
+}
 function getEffCafTarget(dt) {
-  if (cfg.CaffeineTaperMgPerHour > 0 && taperStartTarget > cfg.CaffeineTaperFloorMg) {
-    const hrs = Math.max(0, (dt - taperStartTime) / 3600000);
-    return Math.round(Math.max(cfg.CaffeineTaperFloorMg, taperStartTarget - hrs * cfg.CaffeineTaperMgPerHour) * 10) / 10;
+  const dtMs = dt instanceof Date ? dt.getTime() : Number(dt);
+  const dayBase = getDailyCafBase(dtMs);
+  const longFloor = Number(cfg.CaffeineLongTermFloorMg || 200);
+  const dayFloor = Math.max(longFloor, dayBase - 20);
+  if (cfg.CaffeineTaperMgPerHour > 0 && dayBase > dayFloor) {
+    const hrs = Math.max(0, (dtMs - taperStartTime) / 3600000);
+    return Math.round(Math.max(dayFloor, dayBase - hrs * cfg.CaffeineTaperMgPerHour) * 10) / 10;
   }
-  return cfg.CaffeineTargetMg;
+  return dayBase;
 }
 
 function getCompDeficit() {
