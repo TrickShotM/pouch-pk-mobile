@@ -187,7 +187,27 @@ function updateSmokeHero(dtMs = Date.now()) {
   if (tapEl) tapEl.textContent = 'Nic: ' + getEffectiveNicTarget(dtMs).toFixed(2) + ' ng · Caf: ' + getDailyCafBase(dtMs).toFixed(0) + ' mg';
 }
 
-function getRecommendedMg() {
+function getProjectedBaseNgAt(evalMs) {
+  const nowMs = Date.now();
+  const dtTot = Math.max(0, (evalMs - nowMs) / 60000);
+  if (dtTot <= 0.05) return Number(currNg || 0);
+  const kA = 0.036, kE = 0.005776;
+  const activeRem = Number(typeof leftRem !== 'undefined' ? leftRem : 0) + Number(typeof rightRem !== 'undefined' ? rightRem : 0) + Number(typeof gumRem !== 'undefined' ? gumRem : 0);
+  const nextMs = ses && ses.NextActionTimeIso ? new Date(ses.NextActionTimeIso).getTime() : nowMs;
+  let dwellRem = 0;
+  if (ses && ses.NextActionType === 'REMOVE_POUCH' && nextMs > nowMs) {
+    dwellRem = Math.min(dtTot, (nextMs - nowMs) / 60000);
+  }
+  const postDwell = Math.max(0, dtTot - dwellRem);
+  let ng = Number(currNg || 0);
+  if (dwellRem > 0) {
+    const absMass = activeRem > 0 ? activeRem * (kA / (kA - kE)) * (Math.exp(-kE * dwellRem) - Math.exp(-kA * dwellRem)) : 0;
+    ng = (ng * Math.exp(-kE * dwellRem)) + ((absMass * 1000.0) / 180.0);
+  }
+  if (postDwell > 0) ng = ng * Math.exp(-kE * postDwell);
+  return ng;
+}
+function getRecommendedMg(atNow = false) {
   if (selectedTier && selectedTier !== 'Auto') return Number(selectedTier.replace(' mg',''));
   const tiers = [
     { mg: 8.0, stock: Number(cfg.Stock8Mg || 0) },
@@ -197,12 +217,17 @@ function getRecommendedMg() {
   ];
   let avail = tiers.filter(t => t.stock > 0);
   if (!avail.length) return Number(cfg.PouchMg || 8.0);
+  const nowMs = Date.now();
+  const brkM = Number(cfg.BreakMinutes || 30);
+  const nextMs = ses && ses.NextActionTimeIso ? new Date(ses.NextActionTimeIso).getTime() : nowMs;
+  const evalMs = atNow ? nowMs : (ses && ses.NextActionType === 'REMOVE_POUCH' ? Math.max(nextMs, nowMs) + brkM * 60000 : Math.max(nextMs, nowMs));
+  const baseNg = getProjectedBaseNgAt(evalMs);
   const tgt = getEffectiveNicTarget();
   if (tgt > 10.0 && avail.some(t => t.mg > 1.5)) avail = avail.filter(t => t.mg > 1.5);
   const maxStk = Math.max(1, ...avail.map(t => t.stock));
   let best = avail[0], bestScore = Infinity;
   for (const t of avail) {
-    const projPk = (currNg * 0.794) + (t.mg * 1.56);
+    const projPk = (baseNg * 0.794) + (t.mg * 1.56);
     const peakErr = Math.abs(projPk - (tgt + 0.5));
     const overPen = projPk > (tgt + 1.8) ? (projPk - (tgt + 1.8)) * 1.4 : 0;
     const stockRatio = t.stock / maxStk;
