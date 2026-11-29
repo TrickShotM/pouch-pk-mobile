@@ -271,13 +271,13 @@ function computeSeries() {
   const evs = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso));
   let idx = 0, nicMass = ses.InitNicMass || 0, cafGut = 0, cafBody = ses.InitCafMass || 0;
   let lr = 0, rr = 0, lRate = 0.055, rRate = 0.055;
-  let lc = Math.max(0.1, (cfg.PouchMg || 8.0) * 0.58), snapSet = false;
+  let lc = Math.max(0.1, (cfg.PouchMg || 8.0) * 0.38), snapSet = false;
   let peakN = Math.max((nicMass*1000)/180, cfg.NicotineTargetNgMl), peakC = Math.max(cafBody, cfg.CaffeineTargetMg);
   const nextT = new Date(ses.NextActionTimeIso), pts = [];
   for (let m = 0; m <= mins; m++) {
     const cur = new Date(start.getTime() + m*60000);
     while (idx < evs.length && new Date(evs[idx].TimeIso) <= cur) {
-      const e = evs[idx], bio = e.Mg * 0.58;
+      const e = evs[idx], bio = e.Mg * 0.38;
       if (e.Type === 'SINGULAR_IN' || e.Type === 'SINGLE_LEFT_IN') { lr = bio; lRate = 0.055; lc = bio; rr = 0; }
       else if (e.Type === 'LEFT_IN') { lr = bio; lRate = 0.055; lc = bio; }
       else if (e.Type === 'RIGHT_IN' || e.Type === 'SINGLE_RIGHT_IN') { rr = bio; rRate = 0.055; }
@@ -286,7 +286,7 @@ function computeSeries() {
       idx++;
     }
     if (cur > now && ['PLACE_POUCH','PLACE_LEFT','SINGLE_LEFT'].includes(ses.NextActionType) && Math.abs(cur - nextT) < 36000) {
-      const fBio = getRecommendedMg() * 0.58;
+      const fBio = getRecommendedMg() * 0.38;
       lr = fBio; rr = 0; lRate = 0.055;
     }
     let absN = 0;
