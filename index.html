@@ -1,4 +1,4 @@
-﻿<div id="pkCleanBar">
+<div id="pkCleanBar">
   <div id="pkCleanTop"><span id="pkNextTag">Next: --:--</span><span id="pkSyncTag">Synced --:--</span></div>
   <div id="pkMetricRow">
     <div class="pkMetricCard"><div class="pkMetricLbl">NICOTINE</div><div id="pkNicVal" class="pkMetricVal">-- ng/mL</div><div id="pkNicSub" class="pkMetricSub">L --% · R --% · Tin --</div></div>
@@ -90,7 +90,7 @@
 <div class="card"><div id="logBox" class="log"></div></div>
 <script>
 const CLOUD = { gistId: '07af93dffde5d97cdb015379e6b442c8', token: (localStorage.getItem('pk_gh_token') || (function(){ const t = prompt('Paste GitHub PAT for Gist sync:'); if(t){ localStorage.setItem('pk_gh_token', t.trim()); } return (localStorage.getItem('pk_gh_token') || ''); })()), ntfy: 'Trick-PKCF-1928' };
-let cfg = { CaffeineTargetMg:370, CaffeineTaperMgPerHour:10, CaffeineTaperFloorMg:350, NicotineTargetNgMl:14, NicotineFloorNgMl:8, PouchMg:1.5, PouchesPerTin:15, StockLeft:11, DwellMinutes:25, BreakMinutes:30, GumMg:2.0, BalyMgPer100Ml:24 };
+let cfg = { CaffeineTargetMg:360, CaffeineTaperMgPerHour:12, CaffeineTaperFloorMg:330, NicotineTargetNgMl:14, NicotineFloorNgMl:8, PouchMg:1.5, PouchesPerTin:15, StockLeft:11, DwellMinutes:25, BreakMinutes:30, GumMg:2.0, BalyMgPer100Ml:24 };
 let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_LEFT', NextActionTimeIso:new Date(Date.now()+25*60000).toISOString(), Events:[] };
 
 
@@ -135,40 +135,7 @@ async function rescheduleAlerts(pts) {
   }
 }
 
-async function pullCloud(force) {
-  if (!CLOUD.gistId) return;
-  try {
-    const r = await fetch('https://api.github.com/gists/' + CLOUD.gistId + '?_=' + Date.now(), { headers:{ 'Authorization':'Bearer ' + CLOUD.token, 'Accept':'application/vnd.github+json' } });
-    const g = await r.json();
-    const raw = g.files['pouch_pk_state.json'].content;
-    if (!raw || raw === '{}') return;
-    const d = JSON.parse(raw);
-    if (d.ses && (force || new Date(d.ses.UpdatedAtIso) > new Date(ses.UpdatedAtIso))) {
-      if (d.cfg) cfg = Object.assign(cfg, d.cfg);
-      ses = Object.assign(ses, d.ses);
-      taperStartTarget = cfg.CaffeineTargetMg;
-      document.getElementById('syncBadge').textContent = 'Synced ' + new Date().toTimeString().slice(0,5);
-      syncUI(); drawChart();
-    }
-  } catch(e) { document.getElementById('syncBadge').textContent = 'Offline'; }
-}
-
-async function pushCloud() {
-  ses.UpdatedAtIso = new Date().toISOString();
-  syncUI(); const { pts } = computeSeries(); drawChart();
-  if (!CLOUD.gistId) return;
-  document.getElementById('syncBadge').textContent = 'Saving...';
-  try {
-    await fetch('https://api.github.com/gists/' + CLOUD.gistId, {
-      method:'PATCH',
-      headers:{ 'Authorization':'Bearer ' + CLOUD.token, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json' },
-      body: JSON.stringify({ files:{ 'pouch_pk_state.json':{ content: JSON.stringify({ cfg, ses }) } } })
-    });
-    document.getElementById('syncBadge').textContent = 'Synced ' + new Date().toTimeString().slice(0,5);
-    await rescheduleAlerts(pts);
-  } catch(e) { document.getElementById('syncBadge').textContent = 'Save Error'; }
-}
-
+async function pullCloud(force) { if (!CLOUD.gistId) return; try { const hdr = { "Accept": "application/vnd.github+json" }; if (CLOUD.token) hdr["Authorization"] = "Bearer " + CLOUD.token; const r = await fetch("https://api.github.com/gists/" + CLOUD.gistId + "?_=" + Date.now(), { headers: hdr, cache: "no-store" }); if (!r.ok) { document.getElementById("syncBadge").textContent = (r.status === 401 || r.status === 403) ? "Auth " + r.status : "Err " + r.status; return; } const g = await r.json(); const fileObj = g.files && (g.files["pouch_pk_state.json"] || g.files["pouch_pk.state.json"]); if (!fileObj || !fileObj.content || fileObj.content === "{}") return; const d = JSON.parse(fileObj.content); if (d.ses) { if (d.ses.NextActionIso && !d.ses.NextActionTimeIso) d.ses.NextActionTimeIso = d.ses.NextActionIso; if (force || new Date(d.ses.UpdatedAtIso) > new Date(ses.UpdatedAtIso)) { if (d.cfg) cfg = Object.assign(cfg, d.cfg); ses = Object.assign(ses, d.ses); taperStartTarget = cfg.CaffeineTargetMg; document.getElementById("syncBadge").textContent = (CLOUD.token ? "Synced " : "ReadOnly ") + new Date().toTimeString().slice(0,5); syncUI(); drawChart(); } } } catch(e) { document.getElementById("syncBadge").textContent = "Offline"; } } async function pushCloud() { ses.UpdatedAtIso = new Date().toISOString(); ses.NextActionIso = ses.NextActionTimeIso; syncUI(); const { pts } = computeSeries(); drawChart(); if (!CLOUD.gistId) return; if (!CLOUD.token) { document.getElementById("syncBadge").textContent = "No Token (Tap)"; return; } document.getElementById("syncBadge").textContent = "Saving..."; try { const r = await fetch("https://api.github.com/gists/" + CLOUD.gistId, { method: "PATCH", headers: { "Authorization": "Bearer " + CLOUD.token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" }, body: JSON.stringify({ files: { "pouch_pk_state.json": { content: JSON.stringify({ cfg, ses }) } } }) }); if (!r.ok) { document.getElementById("syncBadge").textContent = "Save " + r.status; return; } document.getElementById("syncBadge").textContent = "Synced " + new Date().toTimeString().slice(0,5); await rescheduleAlerts(pts); } catch(e) { document.getElementById("syncBadge").textContent = "Save Error"; } } (function(){ const sb = document.getElementById("syncBadge"); if (sb) { sb.style.cursor = "pointer"; sb.title = "Tap to set GitHub PAT"; sb.onclick = function(){ const cur = localStorage.getItem("pk_gh_token") || ""; const t = prompt("GitHub PAT for Gist sync:", cur); if (t !== null) { const v = t.trim(); if (v) localStorage.setItem("pk_gh_token", v); else localStorage.removeItem("pk_gh_token"); CLOUD.token = v; pullCloud(true); } }; } })();
 function syncUI() {
   document.getElementById('btnAddTin').textContent = '+1 Tin (+' + cfg.PouchesPerTin + ')';
   document.getElementById('btnGum').textContent = 'Log Gum (' + cfg.GumMg + 'mg)';
