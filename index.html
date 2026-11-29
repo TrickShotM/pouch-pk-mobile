@@ -139,12 +139,12 @@ function getRecommendedMg() {
   const maxStk = Math.max(...avail.map(t => t.stock));
   const tgt = Number(cfg.NicotineTargetNgMl || 14);
   let best = avail[0], bestScore = Infinity;
+  const idealMg = Math.max(1.5, (tgt - (currNg * 0.79)) / 1.55);
   for (const t of avail) {
-    const projPeak = (currNg * 0.79) + (t.mg * 2.57);
-    const overPen = projPeak > (tgt + 2.5) ? (projPeak - (tgt + 2.5)) * 2.6 : 0;
-    const dist = Math.abs(tgt - projPeak) + overPen;
-    const stockBonus = (t.stock / Math.max(1, maxStk)) * 3.8;
-    const score = dist - stockBonus;
+    const mgDiff = Math.abs(idealMg - t.mg);
+    const overPen = t.mg > (idealMg + 2.2) ? (t.mg - (idealMg + 2.2)) * 1.6 : 0;
+    const stockBonus = (t.stock / Math.max(1, maxStk)) * 4.5;
+    const score = mgDiff + overPen - stockBonus;
     if (score < bestScore) { bestScore = score; best = t; }
   }
   return best.mg;
