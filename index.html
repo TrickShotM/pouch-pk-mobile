@@ -109,7 +109,7 @@ const CLOUD = {
   token: (localStorage.getItem('pk_gh_token') || '').trim(),
   ntfy: 'Trick-PKCF-1928'
 };
-let cfg = { CaffeineTargetMg:370, CaffeineTaperMgPerHour:10, CaffeineTaperFloorMg:350, NicotineTargetNgMl:14, NicotineBaseTargetNgMl:14, NicotineTaperHoldDays:4, NicotineTaperStepNgMl:1, NicotineTaperStepDays:3, NicotineTaperFloorNgMl:6, BupropionStartIso:'', SmokeFreeSinceIso:'', NicotineFloorNgMl:8, PouchMg:8.0, Stock1_5Mg:6, Stock4Mg:15, Stock6Mg:30, Stock8Mg:39, StockLeft:90, DwellMinutes:40, BreakMinutes:30, BalyMgPer100Ml:24, CoffeeMgPer100Ml:60, PillDefaultFraction:0.5, PillStep:0.5 };
+let cfg = { CaffeineTargetMg:370, CaffeineTaperMgPerHour:10, CaffeineTaperFloorMg:350, NicotineTargetNgMl:14, NicotineBaseTargetNgMl:14, NicotineTaperHoldDays:7, NicotineTaperStepNgMl:1, NicotineTaperStepDays:7, NicotineTaperFloorNgMl:6, BupropionStartIso:'', SmokeFreeSinceIso:'', NicotineFloorNgMl:8, PouchMg:8.0, Stock1_5Mg:6, Stock4Mg:15, Stock6Mg:30, Stock8Mg:39, StockLeft:90, DwellMinutes:40, BreakMinutes:30, BalyMgPer100Ml:24, CoffeeMgPer100Ml:60, PillDefaultFraction:0.5, PillStep:0.5 };
 let taperStartTarget = 370, taperStartTime = Date.now(), schedIds = [], lastNtfySig = localStorage.getItem('pk_last_ntfy_sig') || '';
 let ses = { UpdatedAtIso:new Date(0).toISOString(), SessionStartIso:new Date().toISOString(), CafTaperAnchorIso:new Date().toISOString(), CafTaperAnchorTarget:370, DesktopOpen:false, RemoteCloseDesktop:false, InitNicMass:0, InitCafMass:0, PouchCount:0, GumCount:0, BlockNum:1, LowIntakeMode:false, EarlyBreak:false, SavedNextType:'', NextActionType:'PLACE_POUCH', NextActionTimeIso:new Date(Date.now()+40*60000).toISOString(), Events:[] };
 let currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, lCap = 3.68;
@@ -133,10 +133,10 @@ function getEffectiveNicTarget(dtMs = Date.now()) {
   const startMs = cfg.SmokeFreeSinceIso ? new Date(cfg.SmokeFreeSinceIso).getTime() : new Date(ses.SessionStartIso).getTime();
   const daysFree = Math.max(0, (dtMs - startMs) / 86400000);
   const bupActive = cfg.BupropionStartIso ? (dtMs >= new Date(cfg.BupropionStartIso).getTime()) : false;
-  const hold = bupActive ? 3 : Number(cfg.NicotineTaperHoldDays || 4);
-  const stepDays = Math.max(1, Number(cfg.NicotineTaperStepDays || 3));
-  const stepNg = bupActive ? 1.5 : Number(cfg.NicotineTaperStepNgMl || 1);
-  const floor = bupActive ? 4.5 : Number(cfg.NicotineTaperFloorNgMl || 6);
+  const hold = bupActive ? 5 : Number(cfg.NicotineTaperHoldDays || 7);
+  const stepDays = bupActive ? 5 : Math.max(1, Number(cfg.NicotineTaperStepDays || 7));
+  const stepNg = Number(cfg.NicotineTaperStepNgMl || 1);
+  const floor = bupActive ? 5.0 : Number(cfg.NicotineTaperFloorNgMl || 6);
   if (daysFree <= hold) return Math.round(base * 10) / 10;
   const steps = Math.floor((daysFree - hold) / stepDays) + 1;
   return Math.round(Math.max(floor, base - steps * stepNg) * 10) / 10;
