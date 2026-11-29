@@ -207,7 +207,7 @@ function getRecommendedMg() {
   let best = avail[0], bestScore = Infinity;
   for (const t of avail) {
     const mgDiff = Math.abs(idealMg - t.mg);
-    const overPen = t.mg > (idealMg + 2.0) ? (t.mg - (idealMg + 2.0)) * 1.8 : 0;
+    const projPk = (currNg * 0.794) + (t.mg * 1.56); let overPen = t.mg > (idealMg + 1.5) ? (t.mg - (idealMg + 1.5)) * 2.2 : 0; if (projPk > (tgt + 4.5) && avail.some(x => x.mg < t.mg && x.mg >= 6.0)) overPen += (projPk - (tgt + 4.5)) * 1.9;
     const stockRatio = t.stock / maxStk;
     let stockBonus = stockRatio * 5.5;
     if (t.mg === 8.0 && tgt >= 12.0) stockBonus += 1.8 * stockRatio;
