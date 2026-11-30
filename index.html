@@ -876,5 +876,56 @@ logRecCaf = function(kind){
   enforceCurrentCfg();
 })();
 </script>
+<script id="canDisplayLock">
+(function(){
+  function formatCanLabel(cans){
+    const q = Math.max(0.5, Math.round(Number(cans || 1) * 2) / 2);
+    const whole = Math.floor(q);
+    const half = (q - whole) >= 0.49;
+    if (whole === 0 && half) return '1/2 can';
+    if (whole > 0 && half) return whole + ' 1/2 cans';
+    return whole + (whole === 1 ? ' can' : ' cans');
+  }
+  function sanitizeButtons(){
+    const bBtn = document.getElementById('btnRecBaly');
+    const mBtn = document.getElementById('btnRecMonster');
+    if (bBtn) {
+      const txt = bBtn.textContent || '';
+      const mlMatch = txt.match(/(\d+(?:\.\d+)?)\s*mL/i);
+      const canMl = (window.cfg && Number(cfg.BalyCanMl)) || 473;
+      if (mlMatch) {
+        bBtn.textContent = 'Baly (' + formatCanLabel(Number(mlMatch[1]) / canMl) + ')';
+      } else if (!/\bcan/i.test(txt)) {
+        bBtn.textContent = 'Baly (' + formatCanLabel(0.5) + ')';
+      }
+    }
+    if (mBtn) {
+      const txt = mBtn.textContent || '';
+      const mlMatch = txt.match(/(\d+(?:\.\d+)?)\s*mL/i);
+      const monMg = (window.cfg && Number(cfg.MonsterCanMg)) || 151.4;
+      const monCanMl = (window.cfg && Number(cfg.BalyCanMl)) || 473;
+      if (mlMatch) {
+        mBtn.textContent = 'Monster (' + formatCanLabel(Number(mlMatch[1]) / monCanMl) + ')';
+      } else if (!/\bcan/i.test(txt)) {
+        const def = (typeof getPs1Deficit === 'function') ? getPs1Deficit(Date.now()) : 0;
+        const cans = def > 20 ? (def / monMg) : 1;
+        mBtn.textContent = 'Monster (' + formatCanLabel(cans) + ')';
+      }
+    }
+  }
+  const _rt = (typeof refreshTicker === 'function') ? refreshTicker : null;
+  if (_rt) {
+    refreshTicker = function(){
+      const r = _rt.apply(this, arguments);
+      sanitizeButtons();
+      return r;
+    };
+  }
+  const obs = new MutationObserver(function(){ sanitizeButtons(); });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  setInterval(sanitizeButtons, 250);
+  sanitizeButtons();
+})();
+</script>
 </body>
 </html>
