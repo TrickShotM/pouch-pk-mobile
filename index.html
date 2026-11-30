@@ -379,9 +379,7 @@ function closeDesktopApp() {
 }
 
 function syncUI() {
-  const eb = document.getElementById('btnEarlyBrk');
-  eb.textContent = ses.EarlyBreak ? 'Break Queued' : 'Break After Dwell';
-  eb.disabled = !!ses.EarlyBreak || ses.NextActionType !== 'REMOVE_POUCH';
+  const eb = document.getElementById('btnEarlyBrk'); if (eb) { eb.textContent = ses.EarlyBreak ? 'Break Queued' : 'Break After Dwell'; eb.disabled = !!ses.EarlyBreak || ses.NextActionType !== 'REMOVE_POUCH'; }
   const pcBtn = document.getElementById('btnClosePc');
   if (pcBtn) { pcBtn.disabled = (ses.DesktopOpen === false); pcBtn.textContent = (ses.DesktopOpen === false) ? 'PC Closed' : 'Close PC'; }
   document.getElementById('logSummary').textContent = 'Used: ' + ses.PouchCount + ' pouches';
