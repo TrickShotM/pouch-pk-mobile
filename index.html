@@ -686,7 +686,7 @@ function refreshTicker() {
    const remBtn = document.getElementById('btnRemPouch'); if (remBtn) remBtn.disabled = !isRem;
   document.getElementById('btnEndBrk').disabled = !onBrk;
   document.getElementById('btnExtBrk').disabled = !onBrk;
-  document.getElementById('btnEarlyBrk').disabled = (ses.EarlyBreak || !isRem);
+  const _eb2 = document.getElementById('btnEarlyBrk'); if (_eb2) _eb2.disabled = (ses.EarlyBreak || !isRem);
 
   const remMs = new Date(ses.NextActionTimeIso) - now;
   if (remMs <= 0) { advanceStep(); return; }
@@ -706,5 +706,6 @@ pullCloud(true);
 </script>
 </body>
 </html>
+
 
 
