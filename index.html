@@ -48,6 +48,18 @@
   .log { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; max-height:150px; overflow-y:auto; white-space:pre-wrap; color:#d1d5db; line-height:1.4; }
   .msg { font-size:11px; color:#fcd34d; margin-top:6px; min-height:14px; }
 </style>
+<style id="taperRadialCss">
+.taper-rings{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.taper-ring-card{background:#0b1220;border:1px solid #1e293b;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:10px;}
+.ring-svg{width:46px;height:46px;flex:0 0 46px;transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:#1e293b;stroke-width:5;}
+.ring-fg{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .35s ease;}
+.ring-meta{min-width:0;font-size:11px;line-height:1.25;}
+.ring-title{font-weight:700;color:#cbd5e1;letter-spacing:.3px;}
+.ring-pct{font-size:13px;font-weight:700;color:#f8fafc;}
+.ring-sub{color:#94a3b8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.log-footer-actions{display:flex;gap:8px;margin-top:10px;}
+</style>
 </head>
 <body>
 <script>window.addEventListener('error',function(e){var m='ERR L'+(e.lineno||'?')+':'+(e.colno||'?')+' '+(e.message||'');var el=document.getElementById('pkCleanMsg');if(el)el.textContent=m;var nt=document.getElementById('pkNextTag');if(nt)nt.textContent=m.slice(0,36);});</script>
@@ -89,26 +101,33 @@
 </div>
 
 <div class="card">
-  <div id="cafRec" class="advisor">Calculating...</div>
   <div class="row" style="margin-bottom:8px;">
     <button id="btnRecBaly" class="b-green" onclick="logRecCaf('Baly')">Baly (200mL)</button>
     <button id="btnRecCof" class="b-amber" onclick="logRecCaf('Coffee')">Coffee (100mL)</button>
+    <button id="btnRecMonster" class="b-purple" onclick="logRecCaf('Monster')">Monster (1 can)</button>
     <button class="b-purple" onclick="toggleIntakeDrawer()">Log Intake</button>
-  </div>
-  <div class="row">
-    <button class="b-blue" onclick="pullCloud(true)">Sync</button>
-    <button id="btnClosePc" class="b-red" onclick="closeDesktopApp()">Close PC</button>
   </div>
   <div id="intakeDrawer" class="row" style="display:none; margin-top:8px; padding-top:8px; border-top:1px solid #1e293b;">
     <select id="selIntakeType" onchange="onIntakeTypeChange()">
       <option value="Pill">Pill</option>
       <option value="Baly">Baly (mL)</option>
       <option value="Coffee">Coffee (mL)</option>
+      <option value="Monster">Monster (can)</option>
     <option value="MATE">Mate</option>
     </select>
     <input id="inpIntakeAmt" type="number" value="0.5" step="0.5" min="0.25" max="1000">
     <button class="b-purple" onclick="logSelectedIntake(); toggleIntakeDrawer();">Confirm</button>
   </div>
+  <div class="taper-rings">
+  <div class="taper-ring-card">
+    <svg class="ring-svg" viewBox="0 0 46 46"><circle class="ring-bg" cx="23" cy="23" r="18"/><circle id="nicTaperArc" class="ring-fg" cx="23" cy="23" r="18" stroke="#38bdf8" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg>
+    <div class="ring-meta"><div class="ring-title">NIC TAPER</div><div id="nicTaperPct" class="ring-pct">0%</div><div id="nicTaperSub" class="ring-sub">Goal --</div></div>
+  </div>
+  <div class="taper-ring-card">
+    <svg class="ring-svg" viewBox="0 0 46 46"><circle class="ring-bg" cx="23" cy="23" r="18"/><circle id="cafTaperArc" class="ring-fg" cx="23" cy="23" r="18" stroke="#f59e0b" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg>
+    <div class="ring-meta"><div class="ring-title">CAF TAPER</div><div id="cafTaperPct" class="ring-pct">0%</div><div id="cafTaperSub" class="ring-sub">Goal --</div></div>
+  </div>
+</div>
   <div id="pkCleanMsg" class="msg"></div>
 </div>
 
@@ -117,14 +136,17 @@
     
     <button id="btnEndBrk" class="b-gray" onclick="endBreakEarly()">End Break</button>
     <button id="btnExtBrk" class="b-gray" onclick="extendBreak()">Extend Break</button>
-    <button class="b-red" onclick="undoLast()">Undo</button>
-  </div>
+    </div>
 </div>
 
 <div class="card" style="padding:8px;"><div class="zoom-bar"><span class="zoom-lbl">LIVE PK WINDOW</span><div class="zoom-btns"><button id="z2" class="z-btn" onclick="setChartZoom(2)">2h</button><button id="z4" class="z-btn active" onclick="setChartZoom(4)">4h</button><button id="z8" class="z-btn" onclick="setChartZoom(8)">8h</button><button id="z0" class="z-btn" onclick="setChartZoom(0)">All</button></div></div><canvas id="pkChart" width="720" height="340"></canvas></div>
 <div class="card">
   <div class="log-hdr"><span>SESSION LOG</span><span id="logSummary">Used: 0 | Stock: 90</span></div>
   <div id="logBox" class="log"></div>
+  <div class="log-footer-actions">
+  <button class="b-blue" onclick="pullCloud(true)">Sync</button>
+  <button class="b-red" onclick="undoLast()">Undo</button>
+</div>
 </div>
 
 <script>
@@ -709,6 +731,87 @@ setInterval(refreshTicker, 1000); setMsg('ScriptAlive @ ' + new Date().toTimeStr
 setInterval(() => { if (!document.hidden && CLOUD.token) pullCloud(false); }, 60000);
 refreshTicker(); setChartZoom(chartZoomHrs);
 pullCloud(true).then(() => { refreshTicker(); drawChart(); });
+</script>
+<script id="taperCanMonsterHelper">
+function fmtBalyCans(ml){
+  const canMl = Number(cfg.BalyCanMl) || 473;
+  const rawCans = Math.max(0.5, Number(ml || 0) / canMl);
+  const halfCans = Math.max(1, Math.round(rawCans * 2)) / 2;
+  if (halfCans === 0.5) return '1/2 can';
+  if (Number.isInteger(halfCans)) return halfCans + (halfCans === 1 ? ' can' : ' cans');
+  return halfCans.toFixed(1).replace(/\.0$/,'') + ' cans';
+}
+function updateTaperRadialRings(nowMs){
+  const circ = 2 * Math.PI * 18;
+  const nicStart = Number(cfg.NicotineStartNgMl || cfg.NicotineTargetNgMl || 14.0);
+  const nicFloor = Number(cfg.NicotineTaperFloorNgMl || 8.0);
+  const nicCur = getEffectiveNicTarget(nowMs);
+  const nicSpan = Math.max(0.01, nicStart - nicFloor);
+  const nicPct = Math.max(0, Math.min(100, ((nicStart - nicCur) / nicSpan) * 100));
+  const nArc = document.getElementById('nicTaperArc');
+  if (nArc) nArc.style.strokeDashoffset = (circ * (1 - nicPct / 100)).toFixed(2);
+  const nPctEl = document.getElementById('nicTaperPct');
+  if (nPctEl) nPctEl.textContent = Math.round(nicPct) + '%';
+  const nSubEl = document.getElementById('nicTaperSub');
+  if (nSubEl) nSubEl.textContent = nicCur.toFixed(1) + ' -> ' + nicFloor.toFixed(1) + ' ng';
+
+  const cafStart = Number(cfg.CaffeineStartMg || cfg.CaffeineTargetMg || 350);
+  const cafFloor = Number(cfg.CaffeineTaperFloorMg || 80);
+  const cafCur = Number(getEffCafTarget(new Date(nowMs)) || cafStart);
+  const cafSpan = Math.max(1, cafStart - cafFloor);
+  const cafPct = Math.max(0, Math.min(100, ((cafStart - cafCur) / cafSpan) * 100));
+  const cArc = document.getElementById('cafTaperArc');
+  if (cArc) cArc.style.strokeDashoffset = (circ * (1 - cafPct / 100)).toFixed(2);
+  const cPctEl = document.getElementById('cafTaperPct');
+  if (cPctEl) cPctEl.textContent = Math.round(cafPct) + '%';
+  const cSubEl = document.getElementById('cafTaperSub');
+  if (cSubEl) cSubEl.textContent = Math.round(cafCur) + ' -> ' + Math.round(cafFloor) + ' mg';
+}
+const _origRefreshTicker = refreshTicker;
+refreshTicker = function(){
+  _origRefreshTicker();
+  const now = new Date();
+  const balyRate = (Number(cfg.BalyMgPer100Ml) || 24) / 100;
+  const cofRate = (Number(cfg.CoffeeMgPer100Ml) || 45) / 100;
+  const monMg = Number(cfg.MonsterMg) || 160;
+  const monCanMl = Number(cfg.MonsterCanMl) || 473;
+  const def = getCompDeficit();
+  const minDefMg = Number(cfg.CafAlertMinCoffeeMl || 100) * cofRate;
+  const bBtn = document.getElementById('btnRecBaly');
+  const cBtn = document.getElementById('btnRecCof');
+  const mBtn = document.getElementById('btnRecMonster');
+  if (def >= minDefMg) {
+    const mlB = Math.max(50, Math.round((def / balyRate) / 50) * 50);
+    const mlC = Math.max(50, Math.round((def / cofRate) / 50) * 50);
+    const cansM = Math.max(0.5, Math.round((def / monMg) * 2) / 2);
+    if (bBtn) bBtn.textContent = 'Baly (' + fmtBalyCans(mlB) + ')';
+    if (cBtn) cBtn.textContent = 'Coffee (' + mlC + 'mL)';
+    if (mBtn) mBtn.textContent = 'Monster (' + (cansM === 0.5 ? '1/2 can' : cansM + (cansM === 1 ? ' can' : ' cans')) + ')';
+  } else {
+    if (bBtn) bBtn.textContent = 'Baly (' + fmtBalyCans(250) + ')';
+    if (cBtn) cBtn.textContent = 'Coffee (100mL)';
+    if (mBtn) mBtn.textContent = 'Monster (1 can)';
+  }
+  updateTaperRadialRings(now.getTime());
+};
+const _origLogRecCaf = (typeof logRecCaf === 'function') ? logRecCaf : null;
+logRecCaf = function(kind){
+  if (kind === 'Monster') {
+    const monMg = Number(cfg.MonsterMg) || 160;
+    const monCanMl = Number(cfg.MonsterCanMl) || 473;
+    const def = getCompDeficit();
+    const cans = def > 20 ? Math.max(0.5, Math.round((def / monMg) * 2) / 2) : 1;
+    const mg = Math.round(cans * monMg);
+    ses.Events = ses.Events || [];
+    ses.Events.push({ TimeIso: new Date().toISOString(), Type: 'CAFFEINE', Mg: mg, Note: 'Monster (' + cans + ' can / ' + Math.round(cans*monCanMl) + 'mL)' });
+    ses.UpdatedAtIso = new Date().toISOString();
+    if (typeof saveLocalState === 'function') saveLocalState();
+    refreshTicker();
+    if (typeof pushCloud === 'function') pushCloud();
+    return;
+  }
+  if (_origLogRecCaf) _origLogRecCaf(kind);
+};
 </script>
 </body>
 </html>
