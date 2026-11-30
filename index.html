@@ -393,7 +393,7 @@ function syncUI() {
 }
 
 function computeSeries() {
-  const now = new Date(), start = new Date(ses.SessionStartIso), const _baseT = Math.max(now.getTime() + 60000, new Date(ses.NextActionTimeIso).getTime()), _extra = (ses.NextActionType === 'REMOVE_POUCH' ? Number(cfg.BreakMinutes||30) : 0) + Number(cfg.DwellMinutes||40) + 45; end = new Date(Math.max(now.getTime() + 240*60000, _baseT + _extra*60000));
+  const now = new Date(), start = new Date(ses.SessionStartIso), _baseT = Math.max(now.getTime() + 60000, new Date(ses.NextActionTimeIso).getTime()), _extra = (ses.NextActionType === 'REMOVE_POUCH' ? Number(cfg.BreakMinutes||30) : 0) + Number(cfg.DwellMinutes||40) + 45; end = new Date(Math.max(now.getTime() + 240*60000, _baseT + _extra*60000));
   const mins = Math.max(15, Math.ceil((end - start)/60000));
   const evs = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso));
   let idx = 0, nicMass = ses.InitNicMass || 0, cafGut = 0, cafBody = ses.InitCafMass || 0;
@@ -708,3 +708,5 @@ pullCloud(true);
 </script>
 </body>
 </html>
+
+
