@@ -927,5 +927,77 @@ logRecCaf = function(kind){
   sanitizeButtons();
 })();
 </script>
+<script id="targetAndRingLock">
+(function(){
+  const FLOOR_CAF = 332;
+  const FLOOR_NIC = 14.0;
+  function enforceTargets(){
+    if (!window.cfg) return;
+    const baseCaf = Math.max(FLOOR_CAF, Number(cfg.CaffeineBaseTargetMg || cfg.CaffeineTargetMg || FLOOR_CAF) || FLOOR_CAF);
+    cfg.CaffeineBaseTargetMg = baseCaf;
+    cfg.CaffeineTargetMg = baseCaf;
+    const baseNic = Math.max(FLOOR_NIC, Number(cfg.NicotineBaseTargetNgMl || cfg.NicotineTargetNgMl || FLOOR_NIC) || FLOOR_NIC);
+    cfg.NicotineBaseTargetNgMl = baseNic;
+    cfg.NicotineTargetNgMl = baseNic;
+    if (!Number(cfg.NicotineFloorNgMl) || Number(cfg.NicotineFloorNgMl) < 8.0) cfg.NicotineFloorNgMl = 8.0;
+    if (!Number(cfg.CaffeineTaperFloorMg) || Number(cfg.CaffeineTaperFloorMg) < 80.0) cfg.CaffeineTaperFloorMg = 80.0;
+  }
+  function syncTargetAndRings(){
+    enforceTargets();
+    const now = new Date();
+    const nowMs = now.getTime();
+    const tot = Number(window.currCaf || 0) + Number(window.currCafGut || 0);
+    const tgtC = Math.max(FLOOR_CAF, Number((typeof getPs1CafTarget === 'function') ? getPs1CafTarget(now) : (cfg.CaffeineTargetMg || FLOOR_CAF)) || FLOOR_CAF);
+    const cv = document.getElementById('pkCafVal');
+    if (cv) cv.textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
+
+    const circ = 2 * Math.PI * 18;
+    const nicStart = Math.max(FLOOR_NIC, Number(cfg.NicotineBaseTargetNgMl || cfg.NicotineTargetNgMl || FLOOR_NIC));
+    const nicFloor = Number(cfg.NicotineFloorNgMl || cfg.NicotineTaperFloorNgMl || 8.0);
+    const nicCurRaw = (typeof getEffectiveNicTarget === 'function') ? Number(getEffectiveNicTarget(nowMs)) : nicStart;
+    const nicCur = Number.isFinite(nicCurRaw) ? Math.min(nicStart, nicCurRaw) : nicStart;
+    const nicSpan = Math.max(0.05, nicStart - nicFloor);
+    const nicPct = Math.max(0, Math.min(100, ((nicStart - nicCur) / nicSpan) * 100));
+    const nArc = document.getElementById('nicTaperArc');
+    if (nArc) nArc.style.strokeDashoffset = (circ * (1 - nicPct / 100)).toFixed(2);
+    const nPctEl = document.getElementById('nicTaperPct');
+    if (nPctEl) nPctEl.textContent = Math.round(nicPct) + '%';
+    const nSubEl = document.getElementById('nicTaperSub');
+    if (nSubEl) nSubEl.textContent = nicCur.toFixed(1) + ' -> ' + nicFloor.toFixed(1) + ' ng';
+
+    const cafStart = Math.max(FLOOR_CAF, Number(cfg.CaffeineBaseTargetMg || cfg.CaffeineTargetMg || FLOOR_CAF));
+    const cafFloor = Number(cfg.CaffeineTaperFloorMg || cfg.CaffeineLongTermFloorMg || 80.0);
+    const cafCur = Math.min(cafStart, tgtC);
+    const cafSpan = Math.max(1, cafStart - cafFloor);
+    const cafPct = Math.max(0, Math.min(100, ((cafStart - cafCur) / cafSpan) * 100));
+    const cArc = document.getElementById('cafTaperArc');
+    if (cArc) cArc.style.strokeDashoffset = (circ * (1 - cafPct / 100)).toFixed(2);
+    const cPctEl = document.getElementById('cafTaperPct');
+    if (cPctEl) cPctEl.textContent = Math.round(cafPct) + '%';
+    const cSubEl = document.getElementById('cafTaperSub');
+    if (cSubEl) cSubEl.textContent = Math.round(cafCur) + ' -> ' + Math.round(cafFloor) + ' mg';
+  }
+  const _pull = (typeof pullCloud === 'function') ? pullCloud : null;
+  if (_pull) {
+    pullCloud = async function(){
+      const res = await _pull.apply(this, arguments);
+      syncTargetAndRings();
+      return res;
+    };
+  }
+  const _rt = (typeof refreshTicker === 'function') ? refreshTicker : null;
+  if (_rt) {
+    refreshTicker = function(){
+      enforceTargets();
+      const res = _rt.apply(this, arguments);
+      syncTargetAndRings();
+      return res;
+    };
+  }
+  enforceTargets();
+  setInterval(syncTargetAndRings, 250);
+  syncTargetAndRings();
+})();
+</script>
 </body>
 </html>
