@@ -47,9 +47,10 @@
   .log-hdr { display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#94a3b8; margin-bottom:6px; font-weight:700; }
   .log { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; max-height:150px; overflow-y:auto; white-space:pre-wrap; color:#d1d5db; line-height:1.4; }
   .msg { font-size:11px; color:#fcd34d; margin-top:6px; min-height:14px; }
-.goal-bar{width:100%;height:5px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:6px}.goal-fill-nic{height:100%;background:#22d3ee;transition:width .25s ease}.goal-fill-caf{height:100%;background:#fbbf24;transition:width .25s ease}.footer-actions{display:flex;gap:8px;margin-top:8px}.footer-actions button{padding:7px 10px;font-size:.82rem}button:disabled{opacity:.58!important;border:1px solid #334155!important;color:#94a3b8!important;background:#0f172a!important}</style>
+</style>
 </head>
 <body>
+<script>window.addEventListener('error',function(e){var m='ERR L'+(e.lineno||'?')+':'+(e.colno||'?')+' '+(e.message||'');var el=document.getElementById('pkCleanMsg');if(el)el.textContent=m;var nt=document.getElementById('pkNextTag');if(nt)nt.textContent=m.slice(0,36);});</script>
 <div class="sf-hero">
   <div class="sf-top"><span>SMOKE-FREE STREAK</span><span id="sfMilestone">NEXT: 24H</span></div>
   <div id="sfHeroVal" class="sf-grid"><div class="sf-tile"><div id="sfD" class="sf-num">0</div><div class="sf-unit">DAYS</div></div><div class="sf-tile"><div id="sfH" class="sf-num">00</div><div class="sf-unit">HRS</div></div><div class="sf-tile"><div id="sfM" class="sf-num">00</div><div class="sf-unit">MIN</div></div><div class="sf-tile"><div id="sfS" class="sf-num">00</div><div class="sf-unit">SEC</div></div></div>
@@ -65,12 +66,12 @@
     <div class="metric-box">
       <div class="metric-lbl">NICOTINE</div>
       <div id="pkNicVal" class="metric-val">-- / -- ng/mL</div>
-      <div id="pkNicSub" class="metric-sub">Pouch --%</div><div class="goal-bar"><div id="pkNicBar" class="goal-fill-nic" style="width:0%"></div></div>
+      <div id="pkNicSub" class="metric-sub">Pouch --% · 8:40 6:30 4:15</div>
     </div>
     <div class="metric-box">
       <div class="metric-lbl">CAFFEINE</div>
       <div id="pkCafVal" class="metric-val">-- / -- mg</div>
-      <div id="pkCafSub" class="metric-sub">Active -- · +0 gut</div><div class="goal-bar"><div id="pkCafBar" class="goal-fill-caf" style="width:0%"></div></div>
+      <div id="pkCafSub" class="metric-sub">Active -- · +0 gut</div>
     </div>
   </div>
   <div class="row">
@@ -91,11 +92,11 @@
   <div id="cafRec" class="advisor">Calculating...</div>
   <div class="row" style="margin-bottom:8px;">
     <button id="btnRecBaly" class="b-green" onclick="logRecCaf('Baly')">Baly (200mL)</button>
-    <button id="btnRecCof" class="b-amber" onclick="logRecCaf('Coffee')">Coffee (100mL)</button><button id="btnQuickMonster" class="b-blue" onclick="logMonsterQuick()">Monster</button>
+    <button id="btnRecCof" class="b-amber" onclick="logRecCaf('Coffee')">Coffee (100mL)</button>
     <button class="b-purple" onclick="toggleIntakeDrawer()">Log Intake</button>
   </div>
   <div class="row">
-    
+    <button class="b-blue" onclick="pullCloud(true)">Sync</button>
     <button id="btnClosePc" class="b-red" onclick="closeDesktopApp()">Close PC</button>
   </div>
   <div id="intakeDrawer" class="row" style="display:none; margin-top:8px; padding-top:8px; border-top:1px solid #1e293b;">
@@ -103,7 +104,7 @@
       <option value="Pill">Pill</option>
       <option value="Baly">Baly (mL)</option>
       <option value="Coffee">Coffee (mL)</option>
-    <option value="MATE">Mate (100 mL take)</option>
+    <option value="MATE">Mate</option>
     </select>
     <input id="inpIntakeAmt" type="number" value="0.5" step="0.5" min="0.25" max="1000">
     <button class="b-purple" onclick="logSelectedIntake(); toggleIntakeDrawer();">Confirm</button>
@@ -116,17 +117,18 @@
     
     <button id="btnEndBrk" class="b-gray" onclick="endBreakEarly()">End Break</button>
     <button id="btnExtBrk" class="b-gray" onclick="extendBreak()">Extend Break</button>
-    
+    <button class="b-red" onclick="undoLast()">Undo</button>
   </div>
 </div>
 
 <div class="card" style="padding:8px;"><div class="zoom-bar"><span class="zoom-lbl">LIVE PK WINDOW</span><div class="zoom-btns"><button id="z2" class="z-btn" onclick="setChartZoom(2)">2h</button><button id="z4" class="z-btn active" onclick="setChartZoom(4)">4h</button><button id="z8" class="z-btn" onclick="setChartZoom(8)">8h</button><button id="z0" class="z-btn" onclick="setChartZoom(0)">All</button></div></div><canvas id="pkChart" width="720" height="340"></canvas></div>
 <div class="card">
   <div class="log-hdr"><span>SESSION LOG</span><span id="logSummary">Used: 0 | Stock: 90</span></div>
-  <div id="logBox" class="log"></div><div class="footer-actions"></div>
+  <div id="logBox" class="log"></div>
 </div>
 
 <script>
+window.addEventListener('error', function(e){ setSyncText('JS Err: ' + (e.message || '').slice(0,24)); });
 const CLOUD = {
   gistId: '07af93dffde5d97cdb015379e6b442c8',
   token: (localStorage.getItem('pk_gh_token') || '').trim(),
@@ -140,7 +142,7 @@ let currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, lCap = 3.68;
 function setSyncText(t) { const el = document.getElementById('pkSyncTag'); if (el) el.textContent = t; }
 function setMsg(t) { const el = document.getElementById('pkCleanMsg'); if (el) el.textContent = t; }
 
-const _g_pkSyncTag = document.getElementById('pkSyncTag'); if (_g_pkSyncTag) _g_pkSyncTag.onclick = function() {
+document.getElementById('pkSyncTag').onclick = function() {
   const cur = localStorage.getItem('pk_gh_token') || '';
   const t = prompt('Paste GitHub PAT (must have gist write scope):', cur);
   if (t !== null) {
@@ -381,10 +383,12 @@ function closeDesktopApp() {
 }
 
 function syncUI() {
-  const eb = document.getElementById('btnEarlyBrk'); if (eb) { eb.textContent = ses.EarlyBreak ? 'Break Queued' : 'Break After Dwell'; eb.disabled = !!ses.EarlyBreak || ses.NextActionType !== 'REMOVE_POUCH'; }
+  const eb = document.getElementById('btnEarlyBrk');
+  eb.textContent = ses.EarlyBreak ? 'Break Queued' : 'Break After Dwell';
+  eb.disabled = !!ses.EarlyBreak || ses.NextActionType !== 'REMOVE_POUCH';
   const pcBtn = document.getElementById('btnClosePc');
-  if (pcBtn) { pcBtn.disabled = false; pcBtn.textContent = (ses.DesktopOpen === false) ? 'PC Closed' : 'Close PC'; }
-  const _ls = document.getElementById('logSummary'); if (_ls) _ls.textContent = 'Used: ' + ses.PouchCount + ' pouches';
+  if (pcBtn) { pcBtn.disabled = (ses.DesktopOpen === false); pcBtn.textContent = (ses.DesktopOpen === false) ? 'PC Closed' : 'Close PC'; }
+  document.getElementById('logSummary').textContent = 'Used: ' + ses.PouchCount + ' pouches';
   const box = document.getElementById('logBox');
   box.textContent = [...ses.Events].sort((a,b) => new Date(a.TimeIso) - new Date(b.TimeIso)).map(ev =>
     '[' + new Date(ev.TimeIso).toTimeString().slice(0,8) + '] ' + ev.Type + ' · ' + ev.Note
@@ -439,7 +443,7 @@ function computeSeries() {
     if (!snapSet && cur >= now) { currNg = ng; currCaf = cafBody; currCafGut = cafGut; lRem = lr + rr; lCap = lc; snapSet = true; }
     pts.push({ time: cur, ng, caf: cafBody, future: cur > now });
   }
-  if (!snapSet && pts.length) { const pastPts = pts.filter(p => !p.future); const refPt = pastPts.length ? pastPts[pastPts.length - 1] : pts[pts.length - 1]; currNg = refPt.ng; currCaf = refPt.caf; currCafGut = cafGut; lRem = lr + rr; lCap = lc; }
+  if (!snapSet && pts.length) { const last = pts[pts.length - 1]; currNg = last.ng; currCaf = last.caf; currCafGut = cafGut; lRem = lr + rr; lCap = lc; }
   return { pts, peakN, peakC };
 }
 
@@ -501,7 +505,7 @@ function logSelectedIntake() {
 }
 
 function logRecCaf(kind) {
-  computeSeries(); const def = getCompDeficit(), minDefMg = Number(cfg.CafAlertMinCoffeeMl || 100) * cofRate;
+  computeSeries(); const cofRate = (cfg.CoffeeMgPer100Ml || 45) / 100, def = getCompDeficit(), minDefMg = Number(cfg.CafAlertMinCoffeeMl || 100) * cofRate;
   if (kind === 'Coffee') {
     const rate = (cfg.CoffeeMgPer100Ml || 45) / 100;
     const ml = def >= minDefMg ? Math.max(50, Math.round((def / rate) / 50) * 50) : 100;
@@ -536,7 +540,7 @@ function setChartZoom(hrs) {
   ['z2','z4','z8','z0'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('active'); });
   const activeEl = document.getElementById(hrs === 0 ? 'z0' : ('z' + hrs));
   if (activeEl) activeEl.classList.add('active');
-  drawChart();
+  if (typeof refreshTicker === 'function') refreshTicker(); else drawChart();
 }
 function drawChart() {
   const cv = document.getElementById('pkChart'), g = cv.getContext('2d'), { pts: allPts } = computeSeries();
@@ -665,7 +669,6 @@ function drawChart() {
   }
 }
 
-function logMonsterQuick(){const mg=Number(cfg.MonsterMg||160);ses.Events=ses.Events||[];ses.Events.push({TimeIso:new Date().toISOString(),Type:'CAFFEINE',Mg:mg,Note:'Monster ('+mg+' mg)'});setMsg('Logged Monster ('+mg+' mg)');syncUI();refreshTicker();drawChart();pushCloud();}
 function refreshTicker() {
   const now = new Date(); computeSeries();
   const pPct = Math.max(0, Math.round((lRem/Math.max(0.01,lCap))*100));
@@ -673,52 +676,39 @@ function refreshTicker() {
   if (def >= minDefMg) {
     const mlB = Math.max(50, Math.round((def / balyRate) / 50) * 50);
     const mlC = Math.max(50, Math.round((def / cofRate) / 50) * 50);
-    const _g_cafRec = document.getElementById('cafRec'); if (_g_cafRec) _g_cafRec.textContent = 'Caffeine: ' + Math.round(tot) + ' / ' + tgtC + ' mg · ' + mlB + ' mL Baly';
-    const _g_btnRecBaly = document.getElementById('btnRecBaly'); if (_g_btnRecBaly) _g_btnRecBaly.textContent = 'Baly (' + mlB + 'mL)';
-    const _g_btnRecCof = document.getElementById('btnRecCof'); if (_g_btnRecCof) _g_btnRecCof.textContent = 'Coffee (' + mlC + 'mL)';
+    document.getElementById('cafRec').textContent = 'TOP-UP (+' + Math.round(mlB*balyRate) + ' mg): ' + mlB + ' mL Baly OR ' + mlC + ' mL Coffee';
+    document.getElementById('btnRecBaly').textContent = 'Baly (' + mlB + 'mL)';
+    document.getElementById('btnRecCof').textContent = 'Coffee (' + mlC + 'mL)';
   } else {
-    const _g_cafRec = document.getElementById('cafRec'); if (_g_cafRec) _g_cafRec.textContent = 'Caffeine: ' + Math.round(tot) + ' / ' + tgtC + ' mg';
-    const _g_btnRecBaly = document.getElementById('btnRecBaly'); if (_g_btnRecBaly) _g_btnRecBaly.textContent = 'Baly (200mL)';
-    const _g_btnRecCof = document.getElementById('btnRecCof'); if (_g_btnRecCof) _g_btnRecCof.textContent = 'Coffee (100mL)';
+    document.getElementById('cafRec').textContent = 'TARGET MET (' + Math.round(tot) + ' / ' + tgtC + ' mg)';
+    document.getElementById('btnRecBaly').textContent = 'Baly (200mL)';
+    document.getElementById('btnRecCof').textContent = 'Coffee (100mL)';
   }
   const onBrk = (ses.NextActionType === 'PLACE_POUCH');
   const isRem = !onBrk;
   const rec = getRecommendedMg();
-  const _g_btnDoStep = document.getElementById('btnDoStep'); if (_g_btnDoStep) _g_btnDoStep.textContent = 'Use ' + rec + ' mg Pouch';
+  document.getElementById('btnDoStep').textContent = 'Use ' + rec + ' mg Pouch';
   
    const remBtn = document.getElementById('btnRemPouch'); if (remBtn) remBtn.disabled = !isRem;
-  const _g_btnEndBrk = document.getElementById('btnEndBrk'); if (_g_btnEndBrk) _g_btnEndBrk.disabled = !onBrk;
-  const _g_btnExtBrk = document.getElementById('btnExtBrk'); if (_g_btnExtBrk) _g_btnExtBrk.disabled = !onBrk;
-  const _eb2 = document.getElementById('btnEarlyBrk'); if (_eb2) _eb2.disabled = (ses.EarlyBreak || !isRem);
+  var _elD=document.getElementById('btnEndBrk'); if(_elD) _elD.disabled=(!onBrk);
+  var _elD=document.getElementById('btnExtBrk'); if(_elD) _elD.disabled=(!onBrk);
+  const _eb = document.getElementById('btnEarlyBrk'); if (_eb) _eb.disabled = (ses.EarlyBreak || !isRem);
 
   const remMs = new Date(ses.NextActionTimeIso) - now;
   if (Number.isNaN(remMs)) { ses.NextActionTimeIso = new Date(Date.now() + 40*60000).toISOString(); } if (remMs <= 0) { const _mm = String(Math.floor(Math.abs(remMs)/60000)).padStart(2,'0'), _ss = String(Math.floor((Math.abs(remMs)%60000)/1000)).padStart(2,'0'); const _nt = document.getElementById('pkNextTag'); if (_nt) _nt.textContent = (isRem ? 'OVERDUE REMOVE · ' : 'READY / OVERDUE · ') + _mm + ':' + _ss; updateSmokeHero(now.getTime()); const _nv = document.getElementById('pkNicVal'); if (_nv) _nv.textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL'; const _ns = document.getElementById('pkNicSub'); if (_ns) _ns.textContent = isRem ? ('Pouch ' + pPct + '% remaining') : (ses.DesktopOpen === false ? 'Out of home · Ready' : 'No pouch active'); const _cv = document.getElementById('pkCafVal'); if (_cv) _cv.textContent = Math.round(tot) + ' / ' + tgtC + ' mg'; const _cs = document.getElementById('pkCafSub'); if (_cs) _cs.textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut'; return; }
   const mm = String(Math.floor(remMs/60000)).padStart(2,'0'), ss = String(Math.floor((remMs%60000)/1000)).padStart(2,'0');
-  const _g_pkNextTag = document.getElementById('pkNextTag'); if (_g_pkNextTag) _g_pkNextTag.textContent = (isRem ? 'REMOVE IN · ' : 'READY / BREAK · ') + mm + ':' + ss;
+  document.getElementById('pkNextTag').textContent = (isRem ? 'REMOVE IN · ' : 'READY / BREAK · ') + mm + ':' + ss;
   updateSmokeHero(now.getTime());
-  const _g_pkNicVal = document.getElementById('pkNicVal'); if (_g_pkNicVal) _g_pkNicVal.textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL';
-  const _g_pkNicSub = document.getElementById('pkNicSub'); if (_g_pkNicSub) _g_pkNicSub.textContent = isRem ? ('Pouch ' + pPct + '% remaining') : (ses.DesktopOpen === false ? 'Out of home · Ready' : 'No pouch active');
-  const _g_pkCafVal = document.getElementById('pkCafVal'); if (_g_pkCafVal) _g_pkCafVal.textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
-  const _g_pkCafSub = document.getElementById('pkCafSub'); if (_g_pkCafSub) _g_pkCafSub.textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut'; const _nb=document.getElementById('pkNicBar');if(_nb)_nb.style.width=Math.max(0,Math.min(100,(currNg/Math.max(1,nicTgt))*100)).toFixed(1)+'%'; const _cb=document.getElementById('pkCafBar');if(_cb)_cb.style.width=Math.max(0,Math.min(100,(tot/Math.max(1,tgtC))*100)).toFixed(1)+'%'; const _nb=document.getElementById('pkNicBar');if(_nb)_nb.style.width=Math.max(0,Math.min(100,(currNg/Math.max(1,nicTgt))*100)).toFixed(1)+'%'; const _cb=document.getElementById('pkCafBar');if(_cb)_cb.style.width=Math.max(0,Math.min(100,(tot/Math.max(1,tgtC))*100)).toFixed(1)+'%';
+  document.getElementById('pkNicVal').textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL';
+  document.getElementById('pkNicSub').textContent = isRem ? ('Pouch ' + pPct + '% remaining') : (ses.DesktopOpen === false ? 'Out of home · Ready' : 'No pouch active');
+  document.getElementById('pkCafVal').textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
+  document.getElementById('pkCafSub').textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut';
 }
 
-setInterval(refreshTicker, 1000);
+setInterval(refreshTicker, 1000); setMsg('ScriptAlive @ ' + new Date().toTimeString().slice(0,8));
 setInterval(() => { if (!document.hidden && CLOUD.token) pullCloud(false); }, 60000);
-setChartZoom(chartZoomHrs); refreshTicker();
-pullCloud(true);
+refreshTicker(); setChartZoom(chartZoomHrs);
+pullCloud(true).then(() => { refreshTicker(); drawChart(); });
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
