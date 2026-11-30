@@ -698,11 +698,11 @@ function refreshTicker() {
   if (def >= minDefMg) {
     const mlB = Math.max(50, Math.round((def / balyRate) / 50) * 50);
     const mlC = Math.max(50, Math.round((def / cofRate) / 50) * 50);
-    document.getElementById('cafRec').textContent = 'TOP-UP (+' + Math.round(mlB*balyRate) + ' mg): ' + mlB + ' mL Baly OR ' + mlC + ' mL Coffee';
+    var _cr=document.getElementById('cafRec'); if(_cr) _cr.textContent='TOP-UP (+' + Math.round(mlB*balyRate) + ' mg): ' + mlB + ' mL Baly OR ' + mlC + ' mL Coffee';
     document.getElementById('btnRecBaly').textContent = 'Baly (' + mlB + 'mL)';
     document.getElementById('btnRecCof').textContent = 'Coffee (' + mlC + 'mL)';
   } else {
-    document.getElementById('cafRec').textContent = 'TARGET MET (' + Math.round(tot) + ' / ' + tgtC + ' mg)';
+    var _cr=document.getElementById('cafRec'); if(_cr) _cr.textContent='TARGET MET (' + Math.round(tot) + ' / ' + tgtC + ' mg)';
     document.getElementById('btnRecBaly').textContent = 'Baly (200mL)';
     document.getElementById('btnRecCof').textContent = 'Coffee (100mL)';
   }
