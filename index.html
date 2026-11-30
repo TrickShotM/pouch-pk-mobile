@@ -1000,5 +1000,41 @@ logRecCaf = function(kind){
   recomputeAndRender();
 })();
 </script>
+<script id="chartStateSync">
+(function(){
+  const EXACT_CAF_TGT = 332;
+  function syncChartNow(){
+    if (window.cfg) {
+      cfg.CaffeineBaseTargetMg = EXACT_CAF_TGT;
+      cfg.CaffeineTargetMg = EXACT_CAF_TGT;
+    }
+    if (typeof computeSeries === 'function') {
+      try { computeSeries(); } catch(e) {}
+    }
+    if (typeof drawChart === 'function') {
+      try { drawChart(); } catch(e) {}
+    }
+  }
+  const _pull = (typeof pullCloud === 'function') ? pullCloud : null;
+  if (_pull) {
+    pullCloud = async function(){
+      const r = await _pull.apply(this, arguments);
+      syncChartNow();
+      return r;
+    };
+  }
+  const _undo = (typeof undoLast === 'function') ? undoLast : null;
+  if (_undo) {
+    undoLast = function(){
+      const r = _undo.apply(this, arguments);
+      setTimeout(syncChartNow, 50);
+      return r;
+    };
+  }
+  window.addEventListener('load', function(){ setTimeout(syncChartNow, 150); });
+  setInterval(syncChartNow, 1000);
+  syncChartNow();
+})();
+</script>
 </body>
 </html>
