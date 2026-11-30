@@ -139,7 +139,7 @@ let currNg = 0, currCaf = 0, currCafGut = 0, lRem = 0, lCap = 3.68;
 function setSyncText(t) { const el = document.getElementById('pkSyncTag'); if (el) el.textContent = t; }
 function setMsg(t) { const el = document.getElementById('pkCleanMsg'); if (el) el.textContent = t; }
 
-document.getElementById('pkSyncTag').onclick = function() {
+const _g_pkSyncTag = document.getElementById('pkSyncTag'); if (_g_pkSyncTag) _g_pkSyncTag.onclick = function() {
   const cur = localStorage.getItem('pk_gh_token') || '';
   const t = prompt('Paste GitHub PAT (must have gist write scope):', cur);
   if (t !== null) {
@@ -670,33 +670,33 @@ function refreshTicker() {
   if (def >= minDefMg) {
     const mlB = Math.max(50, Math.round((def / balyRate) / 50) * 50);
     const mlC = Math.max(50, Math.round((def / cofRate) / 50) * 50);
-    document.getElementById('cafRec').textContent = 'TOP-UP (+' + Math.round(mlB*balyRate) + ' mg): ' + mlB + ' mL Baly OR ' + mlC + ' mL Coffee';
-    document.getElementById('btnRecBaly').textContent = 'Baly (' + mlB + 'mL)';
-    document.getElementById('btnRecCof').textContent = 'Coffee (' + mlC + 'mL)';
+    const _g_cafRec = document.getElementById('cafRec'); if (_g_cafRec) _g_cafRec.textContent = 'TOP-UP (+' + Math.round(mlB*balyRate) + ' mg): ' + mlB + ' mL Baly OR ' + mlC + ' mL Coffee';
+    const _g_btnRecBaly = document.getElementById('btnRecBaly'); if (_g_btnRecBaly) _g_btnRecBaly.textContent = 'Baly (' + mlB + 'mL)';
+    const _g_btnRecCof = document.getElementById('btnRecCof'); if (_g_btnRecCof) _g_btnRecCof.textContent = 'Coffee (' + mlC + 'mL)';
   } else {
-    document.getElementById('cafRec').textContent = 'TARGET MET (' + Math.round(tot) + ' / ' + tgtC + ' mg)';
-    document.getElementById('btnRecBaly').textContent = 'Baly (200mL)';
-    document.getElementById('btnRecCof').textContent = 'Coffee (100mL)';
+    const _g_cafRec = document.getElementById('cafRec'); if (_g_cafRec) _g_cafRec.textContent = 'TARGET MET (' + Math.round(tot) + ' / ' + tgtC + ' mg)';
+    const _g_btnRecBaly = document.getElementById('btnRecBaly'); if (_g_btnRecBaly) _g_btnRecBaly.textContent = 'Baly (200mL)';
+    const _g_btnRecCof = document.getElementById('btnRecCof'); if (_g_btnRecCof) _g_btnRecCof.textContent = 'Coffee (100mL)';
   }
   const onBrk = (ses.NextActionType === 'PLACE_POUCH');
   const isRem = !onBrk;
   const rec = getRecommendedMg();
-  document.getElementById('btnDoStep').textContent = 'Use ' + rec + ' mg Pouch';
+  const _g_btnDoStep = document.getElementById('btnDoStep'); if (_g_btnDoStep) _g_btnDoStep.textContent = 'Use ' + rec + ' mg Pouch';
   
    const remBtn = document.getElementById('btnRemPouch'); if (remBtn) remBtn.disabled = !isRem;
-  document.getElementById('btnEndBrk').disabled = !onBrk;
-  document.getElementById('btnExtBrk').disabled = !onBrk;
+  const _g_btnEndBrk = document.getElementById('btnEndBrk'); if (_g_btnEndBrk) _g_btnEndBrk.disabled = !onBrk;
+  const _g_btnExtBrk = document.getElementById('btnExtBrk'); if (_g_btnExtBrk) _g_btnExtBrk.disabled = !onBrk;
   const _eb2 = document.getElementById('btnEarlyBrk'); if (_eb2) _eb2.disabled = (ses.EarlyBreak || !isRem);
 
   const remMs = new Date(ses.NextActionTimeIso) - now;
   if (Number.isNaN(remMs)) { ses.NextActionTimeIso = new Date(Date.now() + 40*60000).toISOString(); } if (remMs <= 0) { const _mm = String(Math.floor(Math.abs(remMs)/60000)).padStart(2,'0'), _ss = String(Math.floor((Math.abs(remMs)%60000)/1000)).padStart(2,'0'); const _nt = document.getElementById('pkNextTag'); if (_nt) _nt.textContent = (isRem ? 'OVERDUE REMOVE · ' : 'READY / OVERDUE · ') + _mm + ':' + _ss; updateSmokeHero(now.getTime()); const _nv = document.getElementById('pkNicVal'); if (_nv) _nv.textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL'; const _ns = document.getElementById('pkNicSub'); if (_ns) _ns.textContent = isRem ? ('Pouch ' + pPct + '% remaining') : (ses.DesktopOpen === false ? 'Out of home · Ready' : 'No pouch active'); const _cv = document.getElementById('pkCafVal'); if (_cv) _cv.textContent = Math.round(tot) + ' / ' + tgtC + ' mg'; const _cs = document.getElementById('pkCafSub'); if (_cs) _cs.textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut'; return; }
   const mm = String(Math.floor(remMs/60000)).padStart(2,'0'), ss = String(Math.floor((remMs%60000)/1000)).padStart(2,'0');
-  document.getElementById('pkNextTag').textContent = (isRem ? 'REMOVE IN · ' : 'READY / BREAK · ') + mm + ':' + ss;
+  const _g_pkNextTag = document.getElementById('pkNextTag'); if (_g_pkNextTag) _g_pkNextTag.textContent = (isRem ? 'REMOVE IN · ' : 'READY / BREAK · ') + mm + ':' + ss;
   updateSmokeHero(now.getTime());
-  document.getElementById('pkNicVal').textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL';
-  document.getElementById('pkNicSub').textContent = isRem ? ('Pouch ' + pPct + '% remaining') : (ses.DesktopOpen === false ? 'Out of home · Ready' : 'No pouch active');
-  document.getElementById('pkCafVal').textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
-  document.getElementById('pkCafSub').textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut';
+  const _g_pkNicVal = document.getElementById('pkNicVal'); if (_g_pkNicVal) _g_pkNicVal.textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL';
+  const _g_pkNicSub = document.getElementById('pkNicSub'); if (_g_pkNicSub) _g_pkNicSub.textContent = isRem ? ('Pouch ' + pPct + '% remaining') : (ses.DesktopOpen === false ? 'Out of home · Ready' : 'No pouch active');
+  const _g_pkCafVal = document.getElementById('pkCafVal'); if (_g_pkCafVal) _g_pkCafVal.textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
+  const _g_pkCafSub = document.getElementById('pkCafSub'); if (_g_pkCafSub) _g_pkCafSub.textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut';
 }
 
 setInterval(refreshTicker, 1000);
@@ -706,6 +706,7 @@ pullCloud(true);
 </script>
 </body>
 </html>
+
 
 
 
