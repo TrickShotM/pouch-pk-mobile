@@ -851,5 +851,30 @@ logRecCaf = function(kind){
   if (_origLogRecCaf) _origLogRecCaf(kind);
 };
 </script>
+<script id="antiRevertGuard">
+(function(){
+  const _origPull = (typeof pullCloud === 'function') ? pullCloud : null;
+  function enforceCurrentCfg(){
+    if (!window.cfg) return;
+    if (cfg.CaffeineBaseTargetMg) cfg.CaffeineTargetMg = Number(cfg.CaffeineBaseTargetMg);
+    if (cfg.NicotineBaseTargetNgMl && !cfg.NicotineTargetNgMl) cfg.NicotineTargetNgMl = Number(cfg.NicotineBaseTargetNgMl);
+  }
+  if (_origPull) {
+    pullCloud = async function(force){
+      const prevUpdated = (window.ses && ses.UpdatedAtIso) ? Date.parse(ses.UpdatedAtIso) || 0 : 0;
+      const res = await _origPull.apply(this, arguments);
+      const nextUpdated = (window.ses && ses.UpdatedAtIso) ? Date.parse(ses.UpdatedAtIso) || 0 : 0;
+      if (prevUpdated && nextUpdated && nextUpdated < prevUpdated) {
+        if (typeof loadLocalState === 'function') loadLocalState();
+      }
+      enforceCurrentCfg();
+      if (typeof refreshTicker === 'function') refreshTicker();
+      if (typeof drawChart === 'function') drawChart();
+      return res;
+    };
+  }
+  enforceCurrentCfg();
+})();
+</script>
 </body>
 </html>
