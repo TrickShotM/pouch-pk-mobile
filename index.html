@@ -733,21 +733,54 @@ refreshTicker(); setChartZoom(chartZoomHrs);
 pullCloud(true).then(() => { refreshTicker(); drawChart(); });
 </script>
 <script id="taperCanMonsterHelper">
-function fmtBalyCans(ml){
+function fmtCanUnits(cans){
+  const q = Math.max(0.5, Math.round(Number(cans || 0) * 2) / 2);
+  const whole = Math.floor(q);
+  const hasHalf = (q - whole) >= 0.49;
+  if (whole === 0 && hasHalf) return '1/2 can';
+  if (whole > 0 && hasHalf) return whole + ' 1/2 cans';
+  return whole + (whole === 1 ? ' can' : ' cans');
+}
+function fmtBalyCansFromMl(ml){
   const canMl = Number(cfg.BalyCanMl) || 473;
-  const rawCans = Math.max(0.5, Number(ml || 0) / canMl);
-  const halfCans = Math.max(1, Math.round(rawCans * 2)) / 2;
-  if (halfCans === 0.5) return '1/2 can';
-  if (Number.isInteger(halfCans)) return halfCans + (halfCans === 1 ? ' can' : ' cans');
-  return halfCans.toFixed(1).replace(/\.0$/,'') + ' cans';
+  return fmtCanUnits((Number(ml || 0)) / canMl);
+}
+function getPs1CafTarget(dt){
+  const d = (dt instanceof Date) ? dt : new Date(dt);
+  let base = (typeof getDailyCafBase === 'function') ? Number(getDailyCafBase(d.getTime())) : Number(cfg.CaffeineTargetMg || cfg.CaffeineBaseTargetMg || 332);
+  if (!Number.isFinite(base) || base <= 0) base = Number(cfg.CaffeineTargetMg || 332);
+  const hr = d.getHours() + (d.getMinutes() / 60);
+  if (hr >= 19.0) {
+    const frac = Math.min(1.0, (hr - 19.0) / 5.0);
+    base = Math.max(250.0, base * (1.0 - (0.18 * frac)));
+  } else {
+    base = Math.max(250.0, base);
+  }
+  return Math.round(base * 2.0) / 2.0;
+}
+function getPs1Deficit(nowMs){
+  const d = new Date(nowMs);
+  const hr = d.getHours();
+  if (hr >= 19 || hr < 6) return 0;
+  const tgt = getPs1CafTarget(d);
+  const curTot = Number(currCaf || 0) + (Number(currCafGut || 0) * 0.85);
+  const rawTot = Number(currCaf || 0) + Number(currCafGut || 0);
+  if (rawTot >= tgt || curTot >= tgt) return 0;
+  const cofRate = (Number(cfg.CoffeeMgPer100Ml) || 45.0) / 100.0;
+  const minVol = Math.max(200.0, Number(cfg.CafAlertMinCoffeeMl) || 200.0);
+  const minMg = minVol * cofRate;
+  const halfSwing = minMg * 0.42;
+  const rawRec = Math.max(minMg, ((tgt + halfSwing) - curTot) / 0.85);
+  const capRec = (typeof getSafeCafDoseCap === 'function') ? Number(getSafeCafDoseCap(Number(currCaf || 0), tgt)) : rawRec;
+  return Math.max(0, Math.min(rawRec, capRec));
 }
 function updateTaperRadialRings(nowMs){
   const circ = 2 * Math.PI * 18;
-  const nicStart = Number(cfg.NicotineStartNgMl || cfg.NicotineTargetNgMl || 14.0);
-  const nicFloor = Number(cfg.NicotineTaperFloorNgMl || 8.0);
-  const nicCur = getEffectiveNicTarget(nowMs);
-  const nicSpan = Math.max(0.01, nicStart - nicFloor);
-  const nicPct = Math.max(0, Math.min(100, ((nicStart - nicCur) / nicSpan) * 100));
+  const nicStart = Number(cfg.NicotineBaseTargetNgMl ?? cfg.NicotineTargetNgMl ?? 14.0);
+  const nicFloor = Number(cfg.NicotineFloorNgMl ?? cfg.NicotineTaperFloorNgMl ?? 8.0);
+  const nicCur = Number(getEffectiveNicTarget(nowMs) ?? nicStart);
+  const nicDen = Math.max(0.05, Math.abs(nicStart - nicFloor));
+  const nicPct = nicDen <= 0.05 ? 100 : Math.max(0, Math.min(100, ((nicStart - nicCur) / (nicStart - nicFloor)) * 100));
   const nArc = document.getElementById('nicTaperArc');
   if (nArc) nArc.style.strokeDashoffset = (circ * (1 - nicPct / 100)).toFixed(2);
   const nPctEl = document.getElementById('nicTaperPct');
@@ -755,11 +788,11 @@ function updateTaperRadialRings(nowMs){
   const nSubEl = document.getElementById('nicTaperSub');
   if (nSubEl) nSubEl.textContent = nicCur.toFixed(1) + ' -> ' + nicFloor.toFixed(1) + ' ng';
 
-  const cafStart = Number(cfg.CaffeineStartMg || cfg.CaffeineTargetMg || 350);
-  const cafFloor = Number(cfg.CaffeineTaperFloorMg || 80);
-  const cafCur = Number(getEffCafTarget(new Date(nowMs)) || cafStart);
-  const cafSpan = Math.max(1, cafStart - cafFloor);
-  const cafPct = Math.max(0, Math.min(100, ((cafStart - cafCur) / cafSpan) * 100));
+  const cafStart = Number(cfg.CaffeineBaseTargetMg ?? cfg.CaffeineTargetMg ?? 332);
+  const cafFloor = Number(cfg.CaffeineTaperFloorMg ?? cfg.CaffeineLongTermFloorMg ?? 80);
+  const cafCur = getPs1CafTarget(new Date(nowMs));
+  const cafDen = Math.max(1, cafStart - cafFloor);
+  const cafPct = Math.max(0, Math.min(100, ((cafStart - cafCur) / cafDen) * 100));
   const cArc = document.getElementById('cafTaperArc');
   if (cArc) cArc.style.strokeDashoffset = (circ * (1 - cafPct / 100)).toFixed(2);
   const cPctEl = document.getElementById('cafTaperPct');
@@ -771,12 +804,17 @@ const _origRefreshTicker = refreshTicker;
 refreshTicker = function(){
   _origRefreshTicker();
   const now = new Date();
-  const balyRate = (Number(cfg.BalyMgPer100Ml) || 24) / 100;
-  const cofRate = (Number(cfg.CoffeeMgPer100Ml) || 45) / 100;
-  const monMg = Number(cfg.MonsterMg) || 160;
-  const monCanMl = Number(cfg.MonsterCanMl) || 473;
-  const def = getCompDeficit();
+  const tgtC = getPs1CafTarget(now);
+  const tot = Number(currCaf || 0) + Number(currCafGut || 0);
+  const balyRate = (Number(cfg.BalyMgPer100Ml) || 24.0) / 100.0;
+  const cofRate = (Number(cfg.CoffeeMgPer100Ml) || 45.0) / 100.0;
+  const monMg = Number(cfg.MonsterCanMg) || 151.4;
+  const def = getPs1Deficit(now.getTime());
   const minDefMg = Number(cfg.CafAlertMinCoffeeMl || 100) * cofRate;
+
+  const cv = document.getElementById('pkCafVal');
+  if (cv) cv.textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
+
   const bBtn = document.getElementById('btnRecBaly');
   const cBtn = document.getElementById('btnRecCof');
   const mBtn = document.getElementById('btnRecMonster');
@@ -784,26 +822,26 @@ refreshTicker = function(){
     const mlB = Math.max(50, Math.round((def / balyRate) / 50) * 50);
     const mlC = Math.max(50, Math.round((def / cofRate) / 50) * 50);
     const cansM = Math.max(0.5, Math.round((def / monMg) * 2) / 2);
-    if (bBtn) bBtn.textContent = 'Baly (' + fmtBalyCans(mlB) + ')';
+    if (bBtn) bBtn.textContent = 'Baly (' + fmtBalyCansFromMl(mlB) + ')';
     if (cBtn) cBtn.textContent = 'Coffee (' + mlC + 'mL)';
-    if (mBtn) mBtn.textContent = 'Monster (' + (cansM === 0.5 ? '1/2 can' : cansM + (cansM === 1 ? ' can' : ' cans')) + ')';
+    if (mBtn) mBtn.textContent = 'Monster (' + fmtCanUnits(cansM) + ')';
   } else {
-    if (bBtn) bBtn.textContent = 'Baly (' + fmtBalyCans(250) + ')';
+    if (bBtn) bBtn.textContent = 'Baly (' + fmtBalyCansFromMl(250) + ')';
     if (cBtn) cBtn.textContent = 'Coffee (100mL)';
-    if (mBtn) mBtn.textContent = 'Monster (1 can)';
+    if (mBtn) mBtn.textContent = 'Monster (' + fmtCanUnits(1) + ')';
   }
   updateTaperRadialRings(now.getTime());
 };
 const _origLogRecCaf = (typeof logRecCaf === 'function') ? logRecCaf : null;
 logRecCaf = function(kind){
   if (kind === 'Monster') {
-    const monMg = Number(cfg.MonsterMg) || 160;
-    const monCanMl = Number(cfg.MonsterCanMl) || 473;
-    const def = getCompDeficit();
+    const monMg = Number(cfg.MonsterCanMg) || 151.4;
+    const monCanMl = Number(cfg.BalyCanMl) || 473;
+    const def = getPs1Deficit(Date.now());
     const cans = def > 20 ? Math.max(0.5, Math.round((def / monMg) * 2) / 2) : 1;
     const mg = Math.round(cans * monMg);
     ses.Events = ses.Events || [];
-    ses.Events.push({ TimeIso: new Date().toISOString(), Type: 'CAFFEINE', Mg: mg, Note: 'Monster (' + cans + ' can / ' + Math.round(cans*monCanMl) + 'mL)' });
+    ses.Events.push({ TimeIso: new Date().toISOString(), Type: 'CAFFEINE', Mg: mg, Note: 'Monster (' + fmtCanUnits(cans) + ' / ' + Math.round(cans*monCanMl) + 'mL)' });
     ses.UpdatedAtIso = new Date().toISOString();
     if (typeof saveLocalState === 'function') saveLocalState();
     refreshTicker();
