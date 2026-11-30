@@ -123,7 +123,7 @@
 <div class="card" style="padding:8px;"><div class="zoom-bar"><span class="zoom-lbl">LIVE PK WINDOW</span><div class="zoom-btns"><button id="z2" class="z-btn" onclick="setChartZoom(2)">2h</button><button id="z4" class="z-btn active" onclick="setChartZoom(4)">4h</button><button id="z8" class="z-btn" onclick="setChartZoom(8)">8h</button><button id="z0" class="z-btn" onclick="setChartZoom(0)">All</button></div></div><canvas id="pkChart" width="720" height="340"></canvas></div>
 <div class="card">
   <div class="log-hdr"><span>SESSION LOG</span><span id="logSummary">Used: 0 | Stock: 90</span></div>
-  <div id="logBox" class="log"></div><div class="footer-actions"><button class="b-blue" onclick="pullCloud(true)">Sync</button><button class="b-gray" onclick="undoLast()">Undo</button></div>
+  <div id="logBox" class="log"></div><div class="footer-actions"></div>
 </div>
 
 <script>
@@ -439,7 +439,7 @@ function computeSeries() {
     if (!snapSet && cur >= now) { currNg = ng; currCaf = cafBody; currCafGut = cafGut; lRem = lr + rr; lCap = lc; snapSet = true; }
     pts.push({ time: cur, ng, caf: cafBody, future: cur > now });
   }
-  if (!snapSet && pts.length) { const last = pts[pts.length - 1]; currNg = last.ng; currCaf = last.caf; currCafGut = cafGut; lRem = lr + rr; lCap = lc; }
+  if (!snapSet && pts.length) { const pastPts = pts.filter(p => !p.future); const refPt = pastPts.length ? pastPts[pastPts.length - 1] : pts[pts.length - 1]; currNg = refPt.ng; currCaf = refPt.caf; currCafGut = cafGut; lRem = lr + rr; lCap = lc; }
   return { pts, peakN, peakC };
 }
 
@@ -673,11 +673,11 @@ function refreshTicker() {
   if (def >= minDefMg) {
     const mlB = Math.max(50, Math.round((def / balyRate) / 50) * 50);
     const mlC = Math.max(50, Math.round((def / cofRate) / 50) * 50);
-    const _g_cafRec = document.getElementById('cafRec'); if (_g_cafRec) _g_cafRec.textContent = 'TOP-UP (+' + Math.round(mlB*balyRate) + ' mg): ' + mlB + ' mL Baly OR ' + mlC + ' mL Coffee';
+    const _g_cafRec = document.getElementById('cafRec'); if (_g_cafRec) _g_cafRec.textContent = 'Caffeine: ' + Math.round(tot) + ' / ' + tgtC + ' mg · ' + mlB + ' mL Baly';
     const _g_btnRecBaly = document.getElementById('btnRecBaly'); if (_g_btnRecBaly) _g_btnRecBaly.textContent = 'Baly (' + mlB + 'mL)';
     const _g_btnRecCof = document.getElementById('btnRecCof'); if (_g_btnRecCof) _g_btnRecCof.textContent = 'Coffee (' + mlC + 'mL)';
   } else {
-    const _g_cafRec = document.getElementById('cafRec'); if (_g_cafRec) _g_cafRec.textContent = 'TARGET MET (' + Math.round(tot) + ' / ' + tgtC + ' mg)';
+    const _g_cafRec = document.getElementById('cafRec'); if (_g_cafRec) _g_cafRec.textContent = 'Caffeine: ' + Math.round(tot) + ' / ' + tgtC + ' mg';
     const _g_btnRecBaly = document.getElementById('btnRecBaly'); if (_g_btnRecBaly) _g_btnRecBaly.textContent = 'Baly (200mL)';
     const _g_btnRecCof = document.getElementById('btnRecCof'); if (_g_btnRecCof) _g_btnRecCof.textContent = 'Coffee (100mL)';
   }
@@ -699,7 +699,7 @@ function refreshTicker() {
   const _g_pkNicVal = document.getElementById('pkNicVal'); if (_g_pkNicVal) _g_pkNicVal.textContent = currNg.toFixed(1) + ' / ' + nicTgt + ' ng/mL';
   const _g_pkNicSub = document.getElementById('pkNicSub'); if (_g_pkNicSub) _g_pkNicSub.textContent = isRem ? ('Pouch ' + pPct + '% remaining') : (ses.DesktopOpen === false ? 'Out of home · Ready' : 'No pouch active');
   const _g_pkCafVal = document.getElementById('pkCafVal'); if (_g_pkCafVal) _g_pkCafVal.textContent = Math.round(tot) + ' / ' + tgtC + ' mg';
-  const _g_pkCafSub = document.getElementById('pkCafSub'); if (_g_pkCafSub) _g_pkCafSub.textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut'; const _nb=document.getElementById('pkNicBar');if(_nb)_nb.style.width=Math.max(0,Math.min(100,(currNg/Math.max(1,nicTgt))*100)).toFixed(1)+'%'; const _cb=document.getElementById('pkCafBar');if(_cb)_cb.style.width=Math.max(0,Math.min(100,(tot/Math.max(1,tgtC))*100)).toFixed(1)+'%';
+  const _g_pkCafSub = document.getElementById('pkCafSub'); if (_g_pkCafSub) _g_pkCafSub.textContent = 'Active ' + Math.round(currCaf) + ' mg · +' + Math.round(currCafGut) + ' gut'; const _nb=document.getElementById('pkNicBar');if(_nb)_nb.style.width=Math.max(0,Math.min(100,(currNg/Math.max(1,nicTgt))*100)).toFixed(1)+'%'; const _cb=document.getElementById('pkCafBar');if(_cb)_cb.style.width=Math.max(0,Math.min(100,(tot/Math.max(1,tgtC))*100)).toFixed(1)+'%'; const _nb=document.getElementById('pkNicBar');if(_nb)_nb.style.width=Math.max(0,Math.min(100,(currNg/Math.max(1,nicTgt))*100)).toFixed(1)+'%'; const _cb=document.getElementById('pkCafBar');if(_cb)_cb.style.width=Math.max(0,Math.min(100,(tot/Math.max(1,tgtC))*100)).toFixed(1)+'%';
 }
 
 setInterval(refreshTicker, 1000);
@@ -709,6 +709,7 @@ pullCloud(true);
 </script>
 </body>
 </html>
+
 
 
 
