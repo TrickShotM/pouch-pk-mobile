@@ -207,6 +207,7 @@ function getProjectedBaseNgAt(evalMs) {
   if (postDwell > 0) ng = ng * Math.exp(-kE * postDwell);
   return ng;
 }
+let selectedTier = 'Auto';
 function getRecommendedMg(atNow = false) {
   if (selectedTier && selectedTier !== 'Auto') return Number(selectedTier.replace(' mg',''));
   const tiers = [
@@ -706,6 +707,7 @@ pullCloud(true);
 </script>
 </body>
 </html>
+
 
 
 
